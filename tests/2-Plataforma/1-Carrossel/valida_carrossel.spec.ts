@@ -86,6 +86,9 @@ const lerIdiomasDosSlides = (browser: Parameters<typeof comSessao>[0]) =>
   comSessao(browser, sessoes.administrador, (page) => new ConfiguracaoCarrosselPage(page).idiomasDosSlides());
 
 test.describe('Idioma dos slides', { tag: '@dt-carrossel' }, () => {
+  // Várias sessões (Estudante, Administrador, visitante) com os vídeos do carrossel liberados: 90 s estourava com o QA
+  // lento (CR05 e CR06.x, 23/11 a 02/12) — QA, 02/12
+  test.setTimeout(180_000);
   test.describe('Estudante', () => {
     test.use({ storageState: sessoes.estudante });
 

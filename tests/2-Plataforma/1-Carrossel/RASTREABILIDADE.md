@@ -81,3 +81,4 @@ O documento não numera as condições ("RF001 à RF010"); os IDs seguem a ordem
 | Celular rotacionado | 863x360 |
 | Tablet | 810x1080 |
 | Monitor | 1920x1080 |
+- **Tempo-limite (02/12, ok da QA):** CR05, CR06.x e a responsividade de 90 para 180 s; CR11 (semanal) de 300 para 480 s. De 23/11 a 02/12 eles estouravam o tempo com os vídeos carregando e o QA lento, sem erro de tela. CR04 falhou só em 02/12 (slide não trocou em 30 s): acompanhar.

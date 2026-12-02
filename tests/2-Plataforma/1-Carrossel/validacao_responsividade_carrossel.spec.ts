@@ -10,6 +10,8 @@ test.use({ bloquearVideos: false });
 for (const { tipo, dispositivo, resolucao } of resolucoes) {
   test.describe(`Carrossel - ${tipo}`, { tag: ['@responsivo', '@dt-carrossel'] }, () => {
     test.use({ ...dispositivo, storageState: sessoes.estudante });
+    // Vídeos liberados em cada resolução: 90 s estourava com o QA lento (25/11 e 01/12) — QA, 02/12
+    test.setTimeout(180_000);
 
     test(`Carrossel - ${tipo} ${resolucao}`, { tag: prioridade('Carrossel') }, async ({ page, carrossel }) => {
       await test.step('Quando acessei a "Página inicial" com a Estudante', () => carrossel.acessar());

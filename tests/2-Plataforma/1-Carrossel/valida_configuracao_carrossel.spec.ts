@@ -94,6 +94,8 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
     'CR11 - Slide com imagem 1280x720, título, cor, idioma e URL é exibido na Página inicial',
     { tag: prioridade('Carrossel', 'CR11') },
     async ({ browser, configuracaoCarrossel: config }) => {
+      // Envio da imagem e salvamento levaram 308 s na semanal de 27/11 — QA, 02/12
+      test.setTimeout(480_000);
       const n = await slideDeTesteAtual(config);
       await test.step(`Quando configurei o slide ${n} com "${slideDeTeste.titulo}", a imagem de 1280x720 pixels e cliquei em "Salvar mudanças"`, async () => {
         await config.campo(n, 'title').fill(slideDeTeste.titulo);
