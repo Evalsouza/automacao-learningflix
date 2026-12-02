@@ -4,6 +4,8 @@ import { MenuUsuario } from '../commands';
 import { caminhosMinhaPagina, minhaPagina } from '../../fixtures/minhapagina';
 
 const limpo = (t: string | null) => (t ?? '').trim().replace(/\s+/g, ' ');
+// Texto exato, aceitando qualquer espaço entre as palavras: o título "Minha Página" usa espaço não separável (rodada de 02/12)
+const exato = (texto: string) => new RegExp(`^\\s*${texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+')}\\s*$`);
 
 // "Minha Página" (/local/user/index.php) e as abas do perfil: Preferências, Segurança, Notas, Soluções Extracurriculares,
 // Mensagens do fórum e Campos personalizados — mapeada no QA em 27/11/2026
@@ -26,7 +28,11 @@ export class PerfilUsuarioPage extends PaginaBase {
     // conteúdo — rodada de 27/11
     this.principal = page.locator('#region-main').first();
     this.breadcrumb = page.getByRole('navigation', { name: 'Barra de navegação' });
-    this.menuAbas = this.principal.getByRole('list').first();
+    // A lista das abas é a que tem "Preferências" (a área central tem outras listas)
+    this.menuAbas = this.principal
+      .getByRole('list')
+      .filter({ has: page.getByRole('link', { name: /Preferências$/ }) })
+      .first();
     this.modificarPerfil = this.principal.getByRole('link', { name: /Modificar perfil$/ });
     this.salvarMudancas = this.principal.getByRole('button', { name: /Salvar mudanças$/ });
     this.cancelar = this.principal.getByRole('button', { name: /Cancelar$/ });
@@ -85,12 +91,12 @@ export class PerfilUsuarioPage extends PaginaBase {
   titulo(texto = minhaPagina.titulo): Locator {
     return this.principal
       .getByRole('paragraph')
-      .filter({ hasText: new RegExp(`^${texto}$`) })
+      .filter({ hasText: exato(texto) })
       .first();
   }
 
   aba(nome: string): Locator {
-    return this.menuAbas.getByRole('link', { name: new RegExp(`^\\W*${nome}$`) });
+    return this.menuAbas.getByRole('link', { name: new RegExp(`^\\W*${nome.replace(/ /g, '\\s+')}$`) });
   }
 
   async nomesDasAbas() {
@@ -101,7 +107,7 @@ export class PerfilUsuarioPage extends PaginaBase {
   rotulo(texto: string): Locator {
     return this.principal
       .getByRole('paragraph')
-      .filter({ hasText: new RegExp(`^${texto}$`) })
+      .filter({ hasText: exato(texto) })
       .last();
   }
 
@@ -115,7 +121,8 @@ export class PerfilUsuarioPage extends PaginaBase {
   }
 
   async nomesDosInteresses() {
-    return (await this.interesses.allInnerTexts()).map(limpo);
+    // textContent: na tela os interesses aparecem em maiúsculas (CSS) — rodada de 02/12
+    return (await this.interesses.evaluateAll((ls) => ls.map((l) => l.textContent ?? ''))).map(limpo);
   }
 
   // ---- "Modificar perfil" ----
@@ -143,11 +150,27 @@ export class PerfilUsuarioPage extends PaginaBase {
     return this.page.locator(`[name="${nome}"]`).first().inputValue();
   }
 
-  mensagemDoCampo(rotulo: string): Locator {
-    return this.campoDaEdicao(rotulo)
-      .locator('xpath=ancestor::*[contains(@class,"form-group") or contains(@class,"fitem")][1]')
-      .locator('.form-control-feedback, .invalid-feedback')
-      .first();
+  // O formulário não usa o "fitem" do Moodle: a marca é o ícone "fa-circle-exclamation" dentro do rótulo, e o campo tem
+  // "required" — quem bloqueia o envio vazio é o próprio navegador (rodada de 02/12)
+  marcaObrigatorio(rotulo: string): Locator {
+    return this.principal
+      .locator('label')
+      .filter({ hasText: exato(rotulo) })
+      .locator('.fa-circle-exclamation');
+  }
+
+  async mensagemDoNavegador(rotulo: string) {
+    return this.campoDaEdicao(rotulo).evaluate((campo) => (campo as HTMLInputElement).validationMessage);
+  }
+
+  // Texto do "Sobre": fica solto depois do rótulo, até o próximo parágrafo
+  async textoDoSobre() {
+    return this.rotulo('Sobre').evaluate((p) => {
+      let texto = '';
+      for (let n = p.nextSibling; n && !(n.nodeType === 1 && (n as Element).tagName === 'P'); n = n.nextSibling)
+        texto += n.textContent ?? '';
+      return texto.trim().replace(/\s+/g, ' ');
+    });
   }
 
   // ---- Capa e foto: só abre e fecha o menu ----
@@ -167,12 +190,14 @@ export class PerfilUsuarioPage extends PaginaBase {
   }
 
   // ---- Tabelas (Segurança e Notas) ----
+  // Primeira tabela visível depois do título: a página tem tabelas escondidas (rodada de 02/12)
   tabelaApos(titulo: string): Locator {
-    return this.rotulo(titulo).locator('xpath=following::table[1]');
+    return this.rotulo(titulo).locator('xpath=following::table').filter({ visible: true }).first();
   }
 
+  // Texto original do cabeçalho: na tela ele aparece em maiúsculas (CSS), e o innerText viria "ACESSAR"
   async colunas(tabela: Locator) {
-    return (await tabela.getByRole('columnheader').allInnerTexts()).map(limpo);
+    return (await tabela.locator('thead th').evaluateAll((ths) => ths.map((th) => th.textContent ?? ''))).map(limpo);
   }
 
   // ---- Mensagens do fórum ----

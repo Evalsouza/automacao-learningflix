@@ -101,11 +101,15 @@ test.describe('Minha página | Perfil Estudante (Eva Souza)', { tag: '@dt-minha-
     );
 
     test('MP007 - "Sobre" exibe a descrição cadastrada', { tag: prioridade('MinhaPagina', 'MP007') }, async ({ perfilUsuario }) => {
-      const sobre = await test.step('Dado que li o "Sobre" da "Minha Página"', async () =>
-        (await perfilUsuario.rotulo('Sobre').locator('xpath=following-sibling::*[1]').innerText()).trim());
+      const sobre = await test.step('Dado que li o "Sobre" da "Minha Página"', () => perfilUsuario.textoDoSobre());
       await test.step('Quando abri "Modificar perfil"', () => perfilUsuario.abrirEdicao());
       await test.step('Então o texto era o mesmo da descrição do cadastro', async () =>
-        expect((await perfilUsuario.valorNaEdicao('description')).replace(/<[^>]+>/g, '').trim()).toBe(sobre));
+        expect(
+          (await perfilUsuario.valorNaEdicao('description'))
+            .replace(/<[^>]+>/g, '')
+            .trim()
+            .replace(/\s+/g, ' '),
+        ).toBe(sobre));
       await test.step('E fechei com "Cancelar"', () => perfilUsuario.cancelar.click());
     });
 
@@ -145,7 +149,8 @@ test.describe('Minha página | Perfil Estudante (Eva Souza)', { tag: '@dt-minha-
       'CAN-MP011 - "Cancelar" no "Modificar perfil" volta para a "Minha Página" sem alterar os dados',
       { tag: prioridade('MinhaPagina', 'CAN-MP011') },
       async ({ page, perfilUsuario }) => {
-        const antes = await test.step('Dado que li a "Minha Página"', () => perfilUsuario.principal.innerText());
+        const antes = await test.step('Dado que li a "Cidade/Município" da "Minha Página"', () =>
+          perfilUsuario.valor('Cidade/Município').innerText());
         await test.step('Quando abri "Modificar perfil", alterei a "Cidade/Município" e cliquei em "Cancelar"', async () => {
           await perfilUsuario.abrirEdicao();
           await perfilUsuario.campoDaEdicao('Cidade/Município').fill('Cidade que não deve ser salva');
@@ -154,7 +159,7 @@ test.describe('Minha página | Perfil Estudante (Eva Souza)', { tag: '@dt-minha-
         });
         await test.step('Então voltei para a "Minha Página" com os mesmos dados', async () => {
           await expect(page).toHaveURL(/\/local\/user\/index\.php/);
-          await expect(perfilUsuario.principal).toHaveText(antes);
+          await expect(perfilUsuario.valor('Cidade/Município')).toHaveText(antes);
         });
       },
     );
@@ -166,19 +171,14 @@ test.describe('Minha página | Perfil Estudante (Eva Souza)', { tag: '@dt-minha-
         async ({ page, perfilUsuario }) => {
           await test.step('Quando abri "Modificar perfil"', () => perfilUsuario.abrirEdicao());
           await test.step(`Então "${campo}" exibiu a marca de obrigatório`, () =>
-            expect(
-              perfilUsuario
-                .campoDaEdicao(campo)
-                .locator('xpath=ancestor::*[contains(@class,"form-group") or contains(@class,"fitem")][1]')
-                .getByTitle('Obrigatório', { exact: true })
-                .first(),
-            ).toBeVisible());
+            expect(perfilUsuario.marcaObrigatorio(campo)).toBeVisible());
           await test.step(`Quando apaguei "${campo}" e cliquei em "Salvar mudanças"`, async () => {
             await perfilUsuario.campoDaEdicao(campo).fill('');
             await perfilUsuario.salvarMudancas.click();
           });
-          await test.step('Então a mensagem do campo foi exibida e a página NÃO saiu da edição', async () => {
-            await expect(perfilUsuario.mensagemDoCampo(campo)).not.toBeEmpty();
+          await test.step('Então o navegador exibiu a mensagem de campo obrigatório e a página NÃO saiu da edição', async () => {
+            await expect(perfilUsuario.campoDaEdicao(campo)).toHaveAttribute('required');
+            expect(await perfilUsuario.mensagemDoNavegador(campo)).not.toBe('');
             await expect(page).toHaveURL(/\/local\/user\/edit\.php/);
           });
           await test.step('E fechei com "Cancelar"', () => perfilUsuario.cancelar.click());
