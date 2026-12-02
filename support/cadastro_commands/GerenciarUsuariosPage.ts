@@ -28,7 +28,9 @@ export class GerenciarUsuariosPage extends PaginaBase {
     await this.abrir('/my/');
     if (perfil === 'cliente') await this.page.getByRole('link', { name: 'Administração', exact: true }).first().click();
     else await this.abrir('/theme/smart/client_admin.php');
-    await this.page.getByRole('link', { name: 'Gerenciar Usuários', exact: true }).click();
+    // Desde 27/11 os cards da Administração trazem a descrição no nome ("Gerenciar Usuários Gerencie os usuários,
+    // perfis e permissões."): procura pelo início do nome
+    await this.page.getByRole('link', { name: /^Gerenciar Usuários\b/ }).first().click();
     await this.campoPesquisa.waitFor();
     await this.aguardarCarregar();
   }

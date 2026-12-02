@@ -9,7 +9,8 @@
 
 export type Prioridade = '@critico' | '@alto' | '@medio' | '@baixo';
 
-export type Modulo = 'Login' | 'Cadastro' | 'RedefinicaoSenha' | 'Visitante' | 'Rodape' | 'Carrossel' | 'MeusCursos' | 'SkillLink';
+export type Modulo =
+  'Login' | 'Cadastro' | 'RedefinicaoSenha' | 'Visitante' | 'Rodape' | 'Carrossel' | 'MeusCursos' | 'SkillLink' | 'MinhaPagina';
 
 type Regras = Partial<Record<Prioridade, RegExp>>;
 
@@ -56,6 +57,14 @@ const regras: Record<Modulo, Regras> = {
     '@critico': /^(C001|C023|C024|C054|C056)$/,
     '@alto': /^(C00[6-9]|C01\d|C020(\.\d)?|C02[16]|C04[0-6](\.\d)?|C05[13-8]|C06[2-9]|C07\d)$/,
     '@medio': /^C0\d\d(\.\d)?$/,
+  },
+  // Minha página (27/11/2026) — proposta, a confirmar com a QA: acesso, crítico; dados da hierarquia, campos bloqueados
+  // e perfil de outro usuário, altos; o resto, médio; "Cancelar", baixo
+  MinhaPagina: {
+    '@critico': /^MP001$/,
+    '@alto': /^(MP00[59]|MP010|MP019)$/,
+    '@medio': /^(MP0\d\d|OBR-MP\d+|MP[12]\d\d(\.\d)?)$/,
+    '@baixo': /^CAN-MP\d+$/,
   },
 };
 

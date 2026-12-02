@@ -13,6 +13,7 @@
     "test:rodape": "playwright test tests/1-PaginaDeLogin/4-Rodape --project=desktop",
     "test:carrossel": "playwright test tests/2-Plataforma/1-Carrossel --project=desktop",
     "test:meus-cursos": "playwright test tests/2-Plataforma/2-MeusCursos --project=desktop",
+    "test:minha-pagina": "playwright test tests/2-Plataforma/4-MinhaPagina --project=desktop",
     "test:skill-link": "playwright test tests/2-Plataforma/3-SkillLink --project=desktop",
     "test:skill-link-config": "cross-env EXECUTAR_CONFIG_SKILL_LINK=sim playwright test tests/2-Plataforma/3-SkillLink/valida_configuracao_skill_link_ia.spec.ts --project=desktop",
     "test:skill-link-creditos": "cross-env EXECUTAR_CREDITOS_SKILL_LINK=sim playwright test tests/2-Plataforma/3-SkillLink/valida_creditos_skill_link_altera.spec.ts --project=desktop",
