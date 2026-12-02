@@ -128,6 +128,9 @@ test.describe(
         'C035 - A grade "Histórico de consumo" exibe as colunas do documento',
         { tag: prioridade('SkillLink', 'C035') },
         async ({ creditosSkillLink: creditos }) => {
+          // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
+          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+            creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           await test.step(`Então as colunas ${creditosSkillLink.colunasConsumo.join(', ')} foram exibidas`, async () =>
             expect(await creditos.colunas()).toEqual(creditosSkillLink.colunasConsumo));
         },
@@ -137,6 +140,9 @@ test.describe(
         'C036 - "Buscar por recurso ou usuário" exibe somente os registros correspondentes',
         { tag: prioridade('SkillLink', 'C036') },
         async ({ creditosSkillLink: creditos }) => {
+          // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
+          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+            creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           // Termo: uma palavra do recurso da 1ª linha — o histórico muda todo dia
           const termo = await test.step('Dado que li o recurso do primeiro registro', async () => {
             const [recurso] = await creditos.coluna('Recurso');
@@ -157,6 +163,9 @@ test.describe(
         `C037 - O filtro "Todos os tipos" com "${creditosSkillLink.tipoFiltrado}" exibe somente os registros desse tipo`,
         { tag: prioridade('SkillLink', 'C037') },
         async ({ creditosSkillLink: creditos }) => {
+          // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
+          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+            creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           await test.step(`Quando selecionei "${creditosSkillLink.tipoFiltrado}" no filtro de tipos`, () =>
             creditos.filtrarTipo(creditosSkillLink.tipoFiltrado));
           await test.step(`Então só registros do tipo "${creditosSkillLink.tipoFiltrado}" foram exibidos`, async () => {
@@ -171,6 +180,9 @@ test.describe(
         'C038 - "Ver detalhes" (ícone de olho) exibe os dados completos do registro',
         { tag: prioridade('SkillLink', 'C038') },
         async ({ creditosSkillLink: creditos }) => {
+          // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
+          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+            creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           const linha = creditos.linhas.first();
           const [recurso] = await creditos.coluna('Recurso');
           const [usuario] = await creditos.coluna('Usuário');
@@ -188,6 +200,9 @@ test.describe(
         'C039 - "Exportar" baixa o histórico com os registros exibidos',
         { tag: prioridade('SkillLink', 'C039') },
         async ({ page, creditosSkillLink: creditos }) => {
+          // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
+          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+            creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           const [recurso] = await creditos.coluna('Recurso');
           const arquivo = await test.step('Quando cliquei em "Exportar"', async () => {
             const [download] = await Promise.all([page.waitForEvent('download'), creditos.exportar.click()]);
@@ -362,7 +377,7 @@ test.describe(
         { tag: prioridade('SkillLink', 'C049') },
         async ({ modificarCreditos }) => {
           await test.step('Então cada registro tem data e hora da ação', async () => {
-            for (const data of await modificarCreditos.coluna('Data')) expect(data).toMatch(/\d{2}\/\d{2}\/\d{2,4}\s+\d{2}:\d{2}/);
+            for (const data of await modificarCreditos.coluna('Data')) expect(data).toMatch(/\d{1,2}\/\d{1,2}\/\d{2,4}\s+\d{2}:\d{2}/);
           });
           await test.step('E o tipo, o usuário e o valor do crédito preenchidos', async () => {
             for (const coluna of ['Tipo', 'Usuário', 'Créditos']) expect(await modificarCreditos.coluna(coluna)).not.toContain('');
@@ -375,10 +390,10 @@ test.describe(
         { tag: prioridade('SkillLink', 'C050') },
         async ({ modificarCreditos }) => {
           await test.step('Então a coluna "Data" ficou em ordem do mais recente para o mais antigo', async () => {
-            // "18/11/26 16:31" → 2611181631, comparável como número
+            // "18/11/26 16:31" → 2611181631, comparável como número; o dia pode ter 1 dígito ("1/12/26 00:07", 02/12)
             const chave = (d: string) => {
-              const [, dia, mes, ano, hora, minuto] = /(\d{2})\/(\d{2})\/(\d{2,4})\s+(\d{2}):(\d{2})/.exec(d) ?? [];
-              return Number(`${ano.slice(-2)}${mes}${dia}${hora}${minuto}`);
+              const [, dia, mes, ano, hora, minuto] = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s+(\d{2}):(\d{2})/.exec(d) ?? [];
+              return Number(`${ano.slice(-2)}${mes.padStart(2, '0')}${dia.padStart(2, '0')}${hora}${minuto}`);
             };
             const datas = (await modificarCreditos.coluna('Data')).map(chave);
             expect(datas.length).toBeGreaterThan(1);
