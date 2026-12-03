@@ -1,4 +1,4 @@
-# Rastreabilidade — Módulo MinhaPagina
+﻿# Rastreabilidade — Módulo MinhaPagina
 
 Módulo criado em 27/11/2026, com a lista aprovada pela QA. IDs próprios **MP001…** (decisão da QA: um prefixo só, com a origem nesta tabela). Tela mapeada no QA em 27/11 (só leitura), que é a referência quando difere dos documentos.
 
@@ -73,3 +73,23 @@ Script: `npm run test:minha-pagina`.
 
 ## Fora do escopo
 - "Arquivos Privados" (não desenvolvido); usabilidade (subjetiva); mobile pelo "inspecionar"; "Tirar foto" com câmera real; acessibilidade (segunda etapa).
+
+## Soluções Extracurriculares (DT/EVT 5985075455, v3) — decisões da QA (02/12)
+- **A:** solução fixa da automação, criada só se não existir; nas outras semanas é editada e o nome volta (a solução não pode ser excluída, cond. 024.1).
+- **B:** a **Merida** cadastra e edita (semanal); a **Atlas** é o "outro estudante" da segurança.
+- **C:** cond. 029 (card com texto longo) entra como falha conhecida e vira bug no Jira, com o ok da QA.
+- Semanal da Minha página (MP101–MP105) com a **Merida**; a troca de senha volta para "Senha@123".
+
+Diária — `valida_solucoes_extracurriculares.spec.ts` (Eva Souza, sem salvar):
+| ID | Validação | Cond. do DT |
+|---|---|---|
+| MP201 | Título e "Incluir Nova" | 001 |
+| MP204 | Campos do formulário "Adicionar Solução" | 004 |
+| MP205 | Aviso "Este formulário contém campos obrigatórios marcados com" e marca nos obrigatórios | 005 |
+| MP206 | Opções de "Tipo de Solução" | 006 |
+| MP207 | Unidades da carga horária, "minutos" por padrão | 007 |
+| MP208 | Datas com o dia atual e calendário | 008 |
+| MP221 | "Cancelar" não cria a solução | 021 |
+| MP225 | **Pendente (fixme):** a listagem não traz o link de edição (mapeamento de 02/12); passa para a semanal, com o id da solução fixa da Merida — a Atlas abre pela URL e recebe "Não há certificado para o Usuário com esse ID" (MP226: não vê as soluções) | 025, 026 |
+
+Semanal (próxima entrega, com a Merida): inclusão e edição (009–013, 022–024.1), validações que enviam o formulário (014–020.3), arquivo .txt recusado (019) e cond. 029.

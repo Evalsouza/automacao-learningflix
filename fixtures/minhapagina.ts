@@ -52,3 +52,42 @@ export const camposPersonalizados = {
   categoria: 'Campos Personalizados',
   modificar: 'Modificar campos personalizados',
 };
+
+// Soluções Extracurriculares — DT/EVT 5985075455 (v3, 27/11/2026)
+export const solucoes = {
+  caminho: '/local/user/extracurricularsolutions.php',
+  caminhoEdicao: '/blocks/externalhistory/edit.php',
+  formulario: 'Adicionar Solução',
+  campos: [
+    'Nome da Ação',
+    'Tipo de Solução',
+    'Descrição',
+    'Carga Horária',
+    'Data Início',
+    'Data Fim',
+    'Instituição',
+    'Upload de Certificado',
+  ],
+  tipos: [
+    'Básico',
+    'Catálogo Parceiros',
+    'EAD',
+    'Híbrido',
+    'Mandatório',
+    'Obrigatório | ONLINE',
+    'On-line',
+    'Online',
+    'Presencial',
+    'Sugerido | ONLINE',
+    'Talks',
+    'Teste',
+    'VISITANTE',
+    'Videocast',
+    'WEB',
+  ],
+  unidades: ['semanas', 'dias', 'horas', 'minutos', 'segundos'],
+  unidadePadrao: 'minutos',
+  avisoObrigatorios: 'Este formulário contém campos obrigatórios marcados com',
+  // Outro estudante abrindo a edição da solução de alguém (cond. 025)
+  semPermissao: 'Não há certificado para o Usuário com esse ID',
+};

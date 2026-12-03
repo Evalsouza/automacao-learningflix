@@ -27,6 +27,7 @@ import { ModificarCreditosPage } from './skilllink_commands/ModificarCreditosPag
 import { CursosRecomendadosPage } from './skilllink_commands/CursosRecomendadosPage';
 import { CompetenciasSkillLinkPage } from './skilllink_commands/CompetenciasSkillLinkPage';
 import { PerfilUsuarioPage } from './minhapagina_commands/PerfilUsuarioPage';
+import { SolucoesExtracurricularesPage } from './minhapagina_commands/SolucoesExtracurricularesPage';
 import { bloquearVideos, bloquearRastreadores, recolherJudy } from './sessoes';
 
 type Telas = {
@@ -58,6 +59,7 @@ type Telas = {
   cursosRecomendados: CursosRecomendadosPage;
   competencias: CompetenciasSkillLinkPage;
   perfilUsuario: PerfilUsuarioPage;
+  solucoes: SolucoesExtracurricularesPage;
 };
 
 type Opcoes = {
@@ -105,6 +107,7 @@ export const test = base.extend<Telas & Opcoes>({
   cursosRecomendados: async ({ page }, use) => use(new CursosRecomendadosPage(page)),
   competencias: async ({ page }, use) => use(new CompetenciasSkillLinkPage(page)),
   perfilUsuario: async ({ page }, use) => use(new PerfilUsuarioPage(page)),
+  solucoes: async ({ page }, use) => use(new SolucoesExtracurricularesPage(page)),
 });
 
 export { expect };
