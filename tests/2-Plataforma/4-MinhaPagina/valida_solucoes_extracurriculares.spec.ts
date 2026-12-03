@@ -1,15 +1,12 @@
 // DT/EVT - Soluções Extracurriculares (5985075455, v3) — rastreabilidade em RASTREABILIDADE.md
 // Diária, só leitura: o formulário "Adicionar Solução" é aberto e fechado com "Cancelar", sem "Salvar mudanças".
-// Inclusão, edição e as validações que enviam o formulário ficam na suíte semanal, com a Merida (QA, 02/12)
+// Inclusão, edição, validações que enviam o formulário e a segurança (MP225/226) ficam na semanal, com a Merida
+// (valida_solucoes_extracurriculares_semanal.spec.ts — QA, 02/12)
 import { test, expect } from '../../../support/e2e';
-import { sessoes, semSessao, comSessao } from '../../../support/sessoes';
-import { usuariosSkillLink } from '../../../support/usuarios';
-import { LoginPage } from '../../../support/login_commands/LoginPage';
-import { SolucoesExtracurricularesPage } from '../../../support/minhapagina_commands/SolucoesExtracurricularesPage';
+import { sessoes } from '../../../support/sessoes';
 import { solucoes as dados } from '../../../fixtures/minhapagina';
 import { prioridade } from '../../../fixtures/prioridades';
 
-const { semCargo: atlas } = usuariosSkillLink;
 // Opção vazia do início da lista ("Selecione...") não é um tipo de solução
 const semPlaceholder = (opcoes: string[]) => opcoes.filter((o) => !/^(Selecione|Escolha)/i.test(o));
 
@@ -115,43 +112,6 @@ test.describe('Soluções Extracurriculares | Perfil Estudante (Eva Souza)', { t
       await test.step(`Então voltei para a listagem e "${nome}" NÃO foi criada`, async () => {
         await expect(page).toHaveURL(/extracurricularsolutions\.php/);
         await expect(solucoes.principal.getByText(nome)).toHaveCount(0);
-      });
-    },
-  );
-});
-
-test.describe('Soluções Extracurriculares | Permissões (Atlas Shepherd)', { tag: '@dt-minha-pagina' }, () => {
-  test.use({ storageState: semSessao });
-
-  test(
-    'MP225 - Outro estudante NÃO acessa a edição nem vê as soluções da Eva Souza (MP226)',
-    { tag: prioridade('MinhaPagina', 'MP225') },
-    async ({ browser, page, solucoes }) => {
-      // A listagem não traz o link de edição nem um id lido com segurança (mapeamento de 02/12): vai para a semanal, que usa
-      // o id da solução fixa criada pela Merida — QA, 02/12
-      test.fixme(true, 'Pendente: passa para a suíte semanal, com o id da solução fixa da Merida');
-      const { id, nomes } = await test.step('Dado que li, com a Eva Souza, o id e os nomes das soluções dela', () =>
-        comSessao(browser, sessoes.estudante, async (pagina) => {
-          const daEva = new SolucoesExtracurricularesPage(pagina);
-          await daEva.acessar();
-          return { id: await daEva.idDeUmaSolucao(), nomes: await daEva.textosDosCards() };
-        }));
-      await test.step(`Quando entrei com "${atlas.nome}"`, async () => {
-        const login = new LoginPage(page);
-        await login.acessar();
-        await login.entrar(atlas);
-        await page.waitForURL(/\/my\//);
-      });
-      await test.step(`E abri a edição da solução ${id} da Eva pela URL, então "${dados.semPermissao}" foi exibido`, async () => {
-        expect(id).not.toBe('');
-        await solucoes.abrirEdicaoPorId(id);
-        await expect(solucoes.semCertificado).toBeVisible();
-        await expect(solucoes.nomeDaAcao).toHaveCount(0);
-      });
-      await test.step('E na minha listagem as soluções da Eva NÃO foram exibidas', async () => {
-        await solucoes.acessar();
-        const minhas = await solucoes.textosDosCards();
-        expect(minhas).not.toBe(nomes);
       });
     },
   );

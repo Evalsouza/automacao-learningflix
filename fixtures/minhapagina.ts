@@ -91,3 +91,45 @@ export const solucoes = {
   // Outro estudante abrindo a edição da solução de alguém (cond. 025)
   semPermissao: 'Não há certificado para o Usuário com esse ID',
 };
+
+// Suíte semanal (Merida) — solução fixa da automação, criada só se não existir (decisão A da QA, 02/12). Mapeada em 02/12
+export const solucaoFixa = {
+  nome: 'Evidência QA - Solução Extracurricular',
+  tipo: 'Online',
+  descricao: 'Solução cadastrada para a evidência do DT/EVT Soluções Extracurriculares.',
+  carga: '10',
+  unidade: 'minutos',
+  cargaNoModal: '10 Minutos',
+  inicio: { dia: '20', mes: '11', ano: '2026' },
+  fim: { dia: '25', mes: '11', ano: '2026' },
+  realizacao: '20/11/2026 - 25/11/2026',
+  instituicao: 'Instituição de Teste QA',
+  certificado: 'fixtures/arquivos/minhapagina/certificado-evidencia.pdf',
+  nomeDoCertificado: 'certificado-evidencia.pdf',
+  arquivoTexto: 'fixtures/arquivos/minhapagina/certificado-evidencia.txt',
+  nomeEditado: 'Evidência QA - Solução Extracurricular (editada)',
+  nomeCancelado: 'Nome que não deve ser salvo',
+  nomeLongo: 'Evidência QA - Nome da ação bem longo para conferir se o texto do card respeita os limites do card na listagem',
+  instituicaoLonga: 'Instituição de Teste QA com um nome bem longo para conferir o limite do card',
+};
+
+// Cond. 013: o DT tem CT2-CT5 "A confirmar"; exibição lida na tela em 02/12 (dias e semanas viram horas)
+export const cargasNoModal = [
+  { ct: 'CT1', carga: '10', unidade: 'minutos', exibicao: '10 Minutos' },
+  { ct: 'CT2', carga: '2', unidade: 'horas', exibicao: '2 Hs' },
+  { ct: 'CT3', carga: '3', unidade: 'dias', exibicao: '72 Hs' },
+  { ct: 'CT4', carga: '1', unidade: 'semanas', exibicao: '168 Hs' },
+  { ct: 'CT5', carga: '30', unidade: 'segundos', exibicao: '30 Segundos' },
+];
+
+// Mensagens das validações (cond. 014-020.3), lidas na tela em 02/12
+export const mensagensSolucoes = {
+  nome: '- Informe o nome da solução (Curso).',
+  tipo: 'Selecione um tipo de Solução.',
+  descricao: '- Informe uma descrição.',
+  certificado: 'É obrigatório anexar um certificado (PDF).',
+  arquivoTexto: 'Arquivo de texto não é um tipo de arquivo aceito.',
+  carga: 'Informe uma carga horária válida.',
+  datas: 'A data de início não pode ser maior que a data de fim.',
+  adicionada: 'Adicionado com sucesso!',
+};

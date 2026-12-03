@@ -54,6 +54,8 @@ export const falhasConhecidas: FalhaConhecida[] = [
   // CENARIO3-RECOMENDADOS.md na branch evidencia/skill-link-fluxo-gestao); ainda sem bug no Jira
   { modulo: 'SkillLink', id: 'C044', motivo: '"Ajustar créditos" (antes "Adicionar créditos") grava sem pedir confirmação', desde: '13/11/2026' },
   { modulo: 'SkillLink', id: 'C045.3', motivo: 'Decimal "1.5" aceito: soma 2 créditos (arredonda)', desde: '18/11/2026' },
+  // DT/EVT Soluções Extracurriculares, cond. 029 — bug segundo a QA (decisão C, 02/12); Jira pela skill, com o ok da QA
+  { modulo: 'MinhaPagina', id: 'MP229', motivo: 'Nome da ação e instituição longos ultrapassam os limites do card', desde: '02/12/2026' },
 ];
 
 // Critério de saída — Estratégia de Automação, seção 10

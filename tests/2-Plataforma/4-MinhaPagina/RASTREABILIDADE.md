@@ -67,7 +67,6 @@ Script: `npm run test:minha-pagina`.
 ## Pendências
 - **MP006/MP010:** fica `fixme` enquanto `SEM_CARGO_USUARIO`/`SEM_CARGO_SENHA` estiverem vazias no `.env` (mesma massa do C074 do Skill Link).
 - **MP020 — "Acessar como" e "Mudar papel para…":** fora por enquanto. "Acessar como" encerra a sessão do Adm Cliente no servidor e derrubaria os outros testes que usam a sessão salva; precisa de login próprio no teste.
-- **Soluções Extracurriculares (MP2xx):** próxima entrega; decisões A (solução fixa), B (usuários) e C (cond. 029 é bug) com a QA.
 - **Semanal (MP101-MP105):** próxima entrega.
 - Sem mensagens no fórum ("Ops, você não enviou nenhuma mensagem") e "Sobre" sem descrição dependem de massa.
 
@@ -90,6 +89,23 @@ Diária — `valida_solucoes_extracurriculares.spec.ts` (Eva Souza, sem salvar):
 | MP207 | Unidades da carga horária, "minutos" por padrão | 007 |
 | MP208 | Datas com o dia atual e calendário | 008 |
 | MP221 | "Cancelar" não cria a solução | 021 |
-| MP225 | **Pendente (fixme):** a listagem não traz o link de edição (mapeamento de 02/12); passa para a semanal, com o id da solução fixa da Merida — a Atlas abre pela URL e recebe "Não há certificado para o Usuário com esse ID" (MP226: não vê as soluções) | 025, 026 |
 
-Semanal (próxima entrega, com a Merida): inclusão e edição (009–013, 022–024.1), validações que enviam o formulário (014–020.3), arquivo .txt recusado (019) e cond. 029.
+Semanal — `valida_solucoes_extracurriculares_semanal.spec.ts` (`@altera-configuracao`, `npm run test:minha-pagina-solucoes`, `EXECUTAR_SOLUCOES`). A Merida usa a senha "Senha@123" do RP05. A solução fixa (id 55 no QA, lido do `data-courseid` do card) é criada só se não existir; as edições voltam ao original no próprio teste e no `afterAll`.
+| ID | Validação | Cond. do DT |
+|---|---|---|
+| MP209 | Card com nome da ação e instituição | 009 |
+| MP210 | Modal "i": tipo, carga, descrição, data da realização, instituição e PDF | 010 |
+| MP211 | Link do PDF devolve o certificado (`application/pdf`) | 011 |
+| MP212 | "Fechar" fecha o modal sem alterar a listagem | 012 |
+| MP213 CT1–CT5 | Carga no modal: 10 minutos → "10 Minutos", 2 horas → "2 Hs", 3 dias → "72 Hs", 1 semana → "168 Hs", 30 segundos → "30 Segundos" | 013 (CT2–CT5 "A confirmar" no DT; valores lidos na tela em 02/12) |
+| MP214–MP216, MP218, MP220–MP220.3 | Mensagem da validação e a solução **NÃO** é salva | 014–016, 018, 020–020.3 |
+| MP217 | "Instituição" vazia: aviso do navegador; o teste confere que existe (o texto segue o idioma do navegador) | 017 |
+| MP219 | .txt: "Arquivo de texto não é um tipo de arquivo aceito." e o arquivo não é anexado | 019 |
+| MP222 | "Editar" no modal abre o formulário preenchido, com o PDF | 022 |
+| MP223 | Nome "(editada)" atualiza o card; o PDF continua (MP223.1); o nome volta | 023, 023.1 |
+| MP224 | "Cancelar" na edição não altera | 024 |
+| MP224.1 | Modal só "Fechar" e "Editar"; edição sem "Excluir" | 024.1 |
+| MP225 | Atlas abre a edição da solução da Merida pela URL: "Não há certificado para o Usuário com esse ID"; não vê a solução (MP226) | 025, 026 |
+| MP229 | Textos longos dentro do card — **falha conhecida** (bug, decisão C); Jira pendente do ok da QA | 029 |
+
+Observações do mapeamento (02/12): o upload usa o seletor de arquivos do Moodle (repositório "Teste de arquivo"); "Nome da Ação", "Descrição" e "Instituição" também têm `required` do navegador.
