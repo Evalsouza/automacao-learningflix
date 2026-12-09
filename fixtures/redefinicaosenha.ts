@@ -20,10 +20,10 @@ export const visibilidades = {
   todos: 'Visível para todos',
 };
 
-// Regra confirmada pela QA: o campo só aparece no "Campo secundário" com Obrigatório = Sim
-// e uma visibilidade que inclua o usuário, sem ser "Visível para todos"
+// Regra do DT/EVT - Página de Reset Personalizada, cond. 003 (vídeo de 13/04/2024), confirmada pela QA em 07/12/2026:
+// o campo só aparece no "Campo secundário" com Obrigatório = Sim e qualquer visibilidade, menos "Visível para todos"
 export const apareceNoSecundario = (obrigatorio: string, visibilidade: string) =>
-  obrigatorio === 'Sim' && [visibilidades.usuario, visibilidades.usuarioProfessoresAdmins].includes(visibilidade);
+  obrigatorio === 'Sim' && visibilidade !== visibilidades.todos;
 
 // Campos de perfil: rótulo na tela e nome interno no cadastro do usuário
 export const camposSecundarios = [

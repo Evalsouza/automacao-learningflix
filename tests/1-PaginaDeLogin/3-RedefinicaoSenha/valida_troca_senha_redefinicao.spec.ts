@@ -37,20 +37,20 @@ test.describe(
       `RP05 - "${meridaValente.identificacao}" com a data de nascimento do cadastro troca a senha para "${senhaPadrao}"`,
       { tag: prioridade('RedefinicaoSenha', 'RP05') },
       async ({ browser, perdeuSenha }) => {
-        const dados = await test.step('Dado que consultei a data de nascimento no cadastro do usuário', () =>
-          lerDadosDoUsuario(browser, meridaValente.nome));
-        await test.step(`Quando preenchi "${meridaValente.identificacao}" e a data de nascimento correta e cliquei em "Enviar"`, async () => {
-          await perdeuSenha.acessar();
-          await perdeuSenha.redefinir(meridaValente.identificacao, dados.dtanasc);
-        });
-        await test.step(`Então fui redirecionada para a página "${paginas.redefinir}"`, () =>
+        const dados =
+          await test.step(`Dado que consultei, como "Administrador", a data de nascimento de "${meridaValente.nome}" no cadastro`, () =>
+            lerDadosDoUsuario(browser, meridaValente.nome));
+        await test.step(`E acessei, sem login, a página "${paginas.perdeuSenha}"`, () => perdeuSenha.acessar());
+        await test.step(`Quando preenchi "CPF" com "${meridaValente.identificacao}" e "Data de Nascimento" com a data do cadastro e cliquei em "Enviar"`, () =>
+          perdeuSenha.redefinir(meridaValente.identificacao, dados.dtanasc));
+        await test.step(`Então a página "${paginas.redefinir}" foi exibida, com o campo da nova senha`, () =>
           expect(perdeuSenha.campoNovaSenha).toHaveCount(1));
         await test.step(`Quando preenchi "Nova senha" e "Repetir nova senha" com "${senhaPadrao}" e cliquei em "Salvar mudanças"`, () =>
           perdeuSenha.salvarNovaSenha(senhaPadrao));
         // Visto na execução de 23/11: volta para a página de login com o aviso de e-mail enviado
-        await test.step(`Então voltei para a página de login com o aviso "${mensagens.senhaAlterada}"`, async () => {
+        await test.step('Então a página de login foi exibida', () => expect(perdeuSenha.botaoAcessarLogin).toBeVisible());
+        await test.step(`E o aviso "${mensagens.senhaAlterada}" foi exibido, sem mensagem de erro`, async () => {
           await expect(perdeuSenha.aviso(mensagens.senhaAlterada)).toBeVisible();
-          await expect(perdeuSenha.botaoAcessarLogin).toBeVisible();
           await expect(perdeuSenha.mensagemErro).toHaveCount(0);
         });
       },

@@ -57,15 +57,15 @@ test.describe(
       `C062 - O curso "Teste duplicar curso" (${cursoSemAutoinscricao}) sem "Autoinscrição" NÃO é exibido no bloco nem na página`,
       { tag: prioridade('SkillLink', 'C062') },
       async ({ browser, competencias }) => {
-        await test.step(`Dado que o curso ${cursoSemAutoinscricao} tem competência em comum com o cargo da usuária logada`, async () => {
+        await test.step(`Dado que, como "Administrador", conferi que o curso ${cursoSemAutoinscricao} tinha competência em comum com o cargo da "Estudante"`, async () => {
           const doCargo = await competencias.competenciasDoCargo(cargoId);
           expect(emComum(await competencias.competenciasDoCurso(cursoSemAutoinscricao), doCargo)).not.toEqual([]);
         });
         try {
           await test.step(`Quando desativei a "Autoinscrição" do curso ${cursoSemAutoinscricao}`, () =>
             competencias.definirAutoinscricao(cursoSemAutoinscricao, false));
-          for (const onde of ['bloco', 'página'] as const)
-            await test.step(`Então o curso NÃO foi exibido no ${onde} de recomendados`, async () =>
+          for (const [i, onde] of (['bloco', 'página'] as const).entries())
+            await test.step(`${i === 0 ? 'Então' : 'E'}, como "Estudante", o curso NÃO foi exibido no ${onde} de recomendados`, async () =>
               expect(await recomendadosDaUsuaria(browser, onde)).not.toContain(cursoSemAutoinscricao));
         } finally {
           await competencias.definirAutoinscricao(cursoSemAutoinscricao, true);
@@ -80,7 +80,7 @@ test.describe(
         // O 299 não grava a remoção (18/11): a QA indicou o 284, com a competência posta e depois tirada (19/11)
         const autoinscricaoOriginal = await competencias.autoinscricaoAtiva(cursoC070);
         try {
-          await test.step(`Dado que adicionei "${competencia}" ao curso ${cursoC070}, sem outra em comum, e ele foi recomendado`, async () => {
+          await test.step(`Dado que, como "Administrador", adicionei "${competencia}" ao curso ${cursoC070}, sem outra em comum, e ele foi recomendado`, async () => {
             const doCargo = await competencias.competenciasDoCargo(cargoId);
             expect(emComum(await competencias.competenciasDoCurso(cursoC070), doCargo), 'O curso já tinha competência em comum').toEqual(
               [],
@@ -91,8 +91,8 @@ test.describe(
           });
           await test.step(`Quando removi "${competencia}" do curso ${cursoC070} e salvei`, async () =>
             expect(await competencias.competenciaNoFormulario(CURSO_C070, competencia, false), 'A remoção não foi gravada').toBe(true));
-          for (const onde of ['bloco', 'página'] as const)
-            await test.step(`Então o curso ${cursoC070} NÃO foi exibido no ${onde} de recomendados`, async () =>
+          for (const [i, onde] of (['bloco', 'página'] as const).entries())
+            await test.step(`${i === 0 ? 'Então' : 'E'}, como "Estudante", o curso ${cursoC070} NÃO foi exibido no ${onde} de recomendados`, async () =>
               expect(await recomendadosDaUsuaria(browser, onde)).not.toContain(cursoC070));
         } finally {
           await competencias.competenciaNoFormulario(CURSO_C070, competencia, false);
@@ -106,9 +106,9 @@ test.describe(
       { tag: prioridade('SkillLink', 'C071') },
       async ({ browser, competencias }) => {
         try {
-          await test.step(`Quando removi "${competencia}" do cargo "${recomendados.cargo}" na "Hierarquia"`, async () =>
+          await test.step(`Quando, como "Administrador", removi "${competencia}" do cargo "${recomendados.cargo}" na "Hierarquia"`, async () =>
             expect(await competencias.competenciaNoCargo(cargoId, competencia, false)).toBe(true));
-          await test.step(`Então os cursos ${recomendados.cursosSoComACompetencia.join(' e ')} NÃO foram exibidos no bloco`, async () => {
+          await test.step(`Então, como "Estudante", os cursos ${recomendados.cursosSoComACompetencia.join(' e ')} NÃO foram exibidos no bloco`, async () => {
             const noBloco = await recomendadosDaUsuaria(browser, 'bloco');
             for (const curso of recomendados.cursosSoComACompetencia) expect(noBloco).not.toContain(curso);
           });
@@ -123,13 +123,13 @@ test.describe(
       { tag: prioridade('SkillLink', 'C072') },
       async ({ browser, competencias }) => {
         try {
-          await test.step(`Dado que o cargo estava sem "${competencia}" e o curso 299 não era recomendado`, async () => {
+          await test.step(`Dado que, como "Administrador", deixei o cargo sem "${competencia}" e o curso 299 NÃO era recomendado`, async () => {
             expect(await competencias.competenciaNoCargo(cargoId, competencia, false)).toBe(true);
             expect(await recomendadosDaUsuaria(browser, 'página')).not.toContain('299');
           });
           await test.step(`Quando adicionei "${competencia}" ao cargo na "Hierarquia"`, async () =>
             expect(await competencias.competenciaNoCargo(cargoId, competencia, true)).toBe(true));
-          await test.step(`Então os cursos ${recomendados.cursosSoComACompetencia.join(' e ')} passaram a ser recomendados`, async () => {
+          await test.step(`Então, como "Estudante", os cursos ${recomendados.cursosSoComACompetencia.join(' e ')} passaram a ser recomendados`, async () => {
             const naPagina = await recomendadosDaUsuaria(browser, 'página');
             for (const curso of recomendados.cursosSoComACompetencia) expect(naPagina).toContain(curso);
           });
@@ -144,9 +144,9 @@ test.describe(
       { tag: prioridade('SkillLink', 'C067') },
       async ({ browser, competencias }) => {
         try {
-          await test.step(`Quando adicionei "${competencia}" ao vídeo 3017 do curso 313 (sem competências próprias)`, async () =>
+          await test.step(`Quando, como "Administrador", adicionei "${competencia}" ao vídeo 3017 do curso 313 (sem competências próprias)`, async () =>
             expect(await competencias.competenciaNoFormulario(videoC067, competencia, true)).toBe(true));
-          await test.step('Então o curso 313 foi exibido como recomendado', async () =>
+          await test.step('Então, como "Estudante", o curso 313 foi exibido como recomendado', async () =>
             expect(await recomendadosDaUsuaria(browser, 'página')).toContain(recomendados.cursoSemCompetencia));
         } finally {
           await competencias.competenciaNoFormulario(videoC067, competencia, false);
@@ -159,13 +159,13 @@ test.describe(
       { tag: prioridade('SkillLink', 'C073') },
       async ({ browser, competencias }) => {
         try {
-          await test.step(`Dado que o vídeo 3017 tinha "${competencia}" e o curso 313 era recomendado`, async () => {
+          await test.step(`Dado que, como "Administrador", deixei "${competencia}" no vídeo 3017 e o curso 313 era recomendado`, async () => {
             expect(await competencias.competenciaNoFormulario(videoC067, competencia, true)).toBe(true);
             expect(await recomendadosDaUsuaria(browser, 'página')).toContain(recomendados.cursoSemCompetencia);
           });
           await test.step(`Quando removi "${competencia}" do vídeo 3017`, async () =>
             expect(await competencias.competenciaNoFormulario(videoC067, competencia, false)).toBe(true));
-          await test.step('Então o curso 313 deixou de ser recomendado', async () =>
+          await test.step('Então, como "Estudante", o curso 313 deixou de ser recomendado', async () =>
             expect(await recomendadosDaUsuaria(browser, 'página')).not.toContain(recomendados.cursoSemCompetencia));
         } finally {
           await competencias.competenciaNoFormulario(videoC067, competencia, false);
@@ -185,7 +185,7 @@ test.describe(
           test.fixme(!atividade, `O curso ${cursoAtividades} não tem atividade "${nome}": a QA precisa indicar outro curso`);
           const autoinscricaoOriginal = await competencias.autoinscricaoAtiva(cursoAtividades);
           try {
-            await test.step(`Dado que o curso ${cursoAtividades} não tem competência própria em comum com o cargo e tem "Autoinscrição"`, async () => {
+            await test.step(`Dado que, como "Administrador", conferi que o curso ${cursoAtividades} NÃO tinha competência própria em comum com o cargo e deixei a "Autoinscrição" ativa`, async () => {
               const doCargo = await competencias.competenciasDoCargo(cargoId);
               expect(emComum(await competencias.competenciasDoCurso(cursoAtividades), doCargo), 'O curso já seria recomendado').toEqual([]);
               await competencias.definirAutoinscricao(cursoAtividades, true);
@@ -193,7 +193,7 @@ test.describe(
             });
             await test.step(`Quando adicionei "${competencia}" à atividade "${nome}" do curso`, async () =>
               expect(await competencias.competenciaNoFormulario(atividade!, competencia, true)).toBe(true));
-            await test.step(`Então o curso ${cursoAtividades} foi exibido como recomendado`, async () =>
+            await test.step(`Então, como "Estudante", o curso ${cursoAtividades} foi exibido como recomendado`, async () =>
               expect(await recomendadosDaUsuaria(browser, 'página')).toContain(cursoAtividades));
           } finally {
             if (atividade) await competencias.competenciaNoFormulario(atividade, competencia, false);

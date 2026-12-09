@@ -9,13 +9,13 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
     test.use({ ...dispositivo, storageState: { cookies: [], origins: [] } });
 
     test(`Acessar como visitante - ${tipo} ${resolucao}`, { tag: prioridade('Visitante') }, async ({ page, login, visitante }) => {
-      await login.acessar();
+      await test.step(`Dado que acessei a página de login, sem login, em ${tipo} ${resolucao}`, () => login.acessar());
 
       await test.step('Então "Acessar como visitante" ficou dentro da tela da página de login', async () => {
         await visitante.botaoAcessarComoVisitante.scrollIntoViewIfNeeded();
         await expect(visitante.botaoAcessarComoVisitante).toBeInViewport();
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
 
       await test.step('Quando cliquei em "Acessar como visitante"', () => visitante.botaoAcessarComoVisitante.click());
       await test.step(`Então o "${paginas.politica}" e os botões "Sim" e "Não" ficaram dentro da tela`, async () => {
@@ -24,10 +24,10 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
           await expect(elemento).toBeInViewport();
         }
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
 
       await test.step('Quando cliquei em "Sim"', () => visitante.botaoSim.click());
-      await test.step('Então os blocos da Página Inicial ficaram dentro da tela', async () => {
+      await test.step(`Então os blocos da Página Inicial "${paginas.inicialDoVisitante}" ficaram dentro da tela`, async () => {
         await expect(page).toHaveTitle(paginas.inicialDoVisitante);
         // Os blocos carregam aos poucos e empurram a página depois da rolagem (17/11): rola e confere de novo até o bloco ficar na tela
         for (const bloco of blocos) {
@@ -37,7 +37,7 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
           }).toPass({ timeout: 30_000 });
         }
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
     });
   });
 }

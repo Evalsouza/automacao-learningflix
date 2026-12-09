@@ -7,19 +7,31 @@ import { larguraMinimaDoRodape } from '../../../fixtures/rodape';
 import { prioridade } from '../../../fixtures/prioridades';
 
 const paginas = [
-  { nome: 'página de login', sessao: semSessao, url: '/login/index.php', larguraMinima: larguraMinimaDoRodape.login },
-  { nome: '"Página inicial" da Estudante', sessao: sessoes.estudante, url: '/my/', larguraMinima: larguraMinimaDoRodape.aposLogin },
+  {
+    nome: 'página de login',
+    acesso: 'a página de login, sem login,',
+    sessao: semSessao,
+    url: '/login/index.php',
+    larguraMinima: larguraMinimaDoRodape.login,
+  },
+  {
+    nome: '"Página inicial" da Estudante',
+    acesso: ', como "Estudante", a "Página inicial"',
+    sessao: sessoes.estudante,
+    url: '/my/',
+    larguraMinima: larguraMinimaDoRodape.aposLogin,
+  },
 ];
 
 for (const { tipo, dispositivo, resolucao } of resolucoes) {
-  for (const { nome, sessao, url, larguraMinima } of paginas) {
+  for (const { nome, acesso, sessao, url, larguraMinima } of paginas) {
     const exibido = dispositivo.viewport.width >= larguraMinima;
 
     test.describe(`Rodapé - ${tipo} - ${nome}`, { tag: ['@responsivo', '@dt-rodape'] }, () => {
       test.use({ ...dispositivo, storageState: sessao });
 
       test(`Rodapé - ${tipo} ${resolucao} - ${nome}`, { tag: prioridade('Rodape') }, async ({ page, rodape }) => {
-        await test.step(`Quando acessei a ${nome}`, () => rodape.acessar(url));
+        await test.step(`Quando acessei${acesso.startsWith(',') ? '' : ' '}${acesso} em ${tipo} ${resolucao}`, () => rodape.acessar(url));
         if (exibido)
           await test.step('Então, no fim da página, o idioma e "© Desenvolvido por" ficaram dentro da tela', async () => {
             await rodape.irParaOFim();
@@ -27,11 +39,11 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
             await expect(rodape.direitos).toBeInViewport();
           });
         else
-          await test.step(`Então o rodapé NÃO foi exibido — o tema o esconde abaixo de ${larguraMinima} px`, async () => {
+          await test.step(`Então o rodapé NÃO foi exibido (o tema o esconde abaixo de ${larguraMinima} px)`, async () => {
             await expect(rodape.idioma).toBeHidden();
             await expect(rodape.direitos).toBeHidden();
           });
-        await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+        await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
       });
     });
   }
@@ -56,7 +68,8 @@ for (const { id, pagina, largura } of limites) {
       `${id} - Com ${largura} px, o rodapé ${exibido ? 'é' : 'NÃO é'} exibido na ${pagina.nome}`,
       { tag: prioridade('Rodape', id) },
       async ({ rodape }) => {
-        await test.step(`Quando acessei a ${pagina.nome} com a tela de ${largura} px de largura`, () => rodape.acessar(pagina.url));
+        await test.step(`Quando acessei${pagina.acesso.startsWith(',') ? '' : ' '}${pagina.acesso} com a tela de ${largura} px de largura`, () =>
+          rodape.acessar(pagina.url));
         // Ir até o fim espera o rodapé aparecer: só quando ele é exibido
         if (exibido)
           await test.step('Então, no fim da página, o idioma e "© Desenvolvido por" foram exibidos', async () => {
@@ -65,7 +78,7 @@ for (const { id, pagina, largura } of limites) {
             await expect(rodape.direitos).toBeInViewport();
           });
         else
-          await test.step(`Então o rodapé NÃO foi exibido — o tema o esconde abaixo de ${pagina.larguraMinima} px`, async () => {
+          await test.step(`Então o rodapé NÃO foi exibido (o tema o esconde abaixo de ${pagina.larguraMinima} px)`, async () => {
             await expect(rodape.idioma).toBeHidden();
             await expect(rodape.direitos).toBeHidden();
           });

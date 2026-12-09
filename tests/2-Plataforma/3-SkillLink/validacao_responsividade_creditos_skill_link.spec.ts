@@ -13,16 +13,16 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
       `Créditos do Skill Link - ${tipo} ${resolucao}`,
       { tag: prioridade('SkillLink') },
       async ({ page, creditosSkillLink: creditos }) => {
-        await test.step('Quando acessei a página "Consumo de IA no LearningFlix" com o Adm Cliente', async () => {
+        await test.step(`Dado que acessei, como "Adm Cliente", a página "Consumo de IA no LearningFlix" em ${tipo} ${resolucao}, com "${creditosSkillLink.periodoTodo}"`, async () => {
           await creditos.acessarComoCliente();
           // O mês atual pode não ter consumo: o histórico é conferido em "Todo o período" (01/12)
           await creditos.selecionarPeriodo(creditosSkillLink.periodoTodo);
         });
-        await test.step('Então os cards de créditos ficaram visíveis, sem rolagem horizontal', async () => {
+        await test.step('Então os cards de créditos ficaram visíveis', async () => {
           // Em "Todo o período" o card "Créditos restantes" não é exibido (C027)
           for (const nome of creditosSkillLink.cardsTodoPeriodo) await expect(creditos.card(nome)).toBeVisible();
-          expect(await temRolagemHorizontal(page)).toBe(false);
         });
+        await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
         await test.step('E o "Histórico de consumo" e o "Exportar" ficaram dentro da tela', async () => {
           await creditos.exportar.scrollIntoViewIfNeeded();
           await expect(creditos.exportar).toBeInViewport();

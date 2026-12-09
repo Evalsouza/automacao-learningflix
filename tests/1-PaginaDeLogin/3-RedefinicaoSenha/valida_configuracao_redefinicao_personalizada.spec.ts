@@ -95,9 +95,9 @@ test.describe(
             `${id} - "${campo}" com Obrigatório "${obrigatorio}" e "${visibilidade}" ${aparece ? '' : 'NÃO '}aparece no "Campo secundário"`,
             { tag: prioridade('RedefinicaoSenha', id) },
             async ({ camposPerfil, configuracaoRedefinicao: config }) => {
-              await test.step(`Quando configurei "${campo}" com Obrigatório "${obrigatorio}" e "${visibilidade}"`, () =>
+              await test.step(`Quando, como "Administrador", configurei "${campo}" com Obrigatório "${obrigatorio}" e "${visibilidade}"`, () =>
                 camposPerfil.configurar(campo, { obrigatorio, visibilidade }));
-              await test.step(`Então "${campo}" ${aparece ? 'foi' : 'NÃO foi'} exibido no "Campo secundário"`, async () => {
+              await test.step(`Então "${campo}" ${aparece ? 'foi' : 'NÃO foi'} exibido no "Campo secundário" de "Configurações - Redefinição de senha personalizada"`, async () => {
                 await config.acessar();
                 const opcoes = await config.opcoes(config.campoSecundario);
                 if (aparece) expect(opcoes).toContain(campo);
@@ -119,13 +119,13 @@ test.describe(
         `${id(0)} - Com "${campo}" no "Campo secundário", "Perdeu a senha?" exibe "CPF" e "${campo}"`,
         { tag: prioridade('RedefinicaoSenha', id(0)) },
         async ({ browser, camposPerfil, configuracaoRedefinicao: config }) => {
-          await test.step(`Quando configurei "${campo}" com Obrigatório "Sim" e "${visibilidades.usuario}"`, () =>
+          await test.step(`Quando, como "Administrador", configurei "${campo}" com Obrigatório "Sim" e "${visibilidades.usuario}"`, () =>
             camposPerfil.configurar(campo, { obrigatorio: 'Sim', visibilidade: visibilidades.usuario }));
           await test.step(`E selecionei "${campo}" no "Campo secundário" e salvei`, async () => {
             await config.acessar();
             await config.definir(config.campoSecundario, campo);
           });
-          await test.step(`Então "Perdeu a senha?" exibiu os campos "CPF" e "${campo}"`, () =>
+          await test.step(`Então, sem login, a página "${paginas.perdeuSenha}" exibiu o primeiro campo "CPF" e o segundo "${campo}"`, () =>
             semLogin(browser, async (perdeuSenha) => {
               await perdeuSenha.acessar();
               await expect(perdeuSenha.rotuloDoCampo(perdeuSenha.blocoPrimario)).toHaveText('CPF');
@@ -138,15 +138,13 @@ test.describe(
         `${id(1)} - "${evaSouza.identificacao}" com "${campo}" do cadastro é redirecionada para "${paginas.redefinir}"`,
         { tag: prioridade('RedefinicaoSenha', id(1)) },
         async ({ browser }) => {
-          const dados = await test.step(`Dado que consultei "${campo}" no cadastro da usuária`, () =>
+          const dados = await test.step(`Dado que consultei, como "Administrador", "${campo}" no cadastro da "${evaSouza.nome}"`, () =>
             lerDadosDoUsuario(browser, evaSouza.nome));
           await semLogin(browser, async (perdeuSenha) => {
-            await test.step(`Quando preenchi "${evaSouza.identificacao}" e "${campo}" correto e cliquei em "Enviar"`, async () => {
-              await perdeuSenha.acessar();
-              await perdeuSenha.redefinir(evaSouza.identificacao, dados[chave]);
-            });
-            await test.step(`Então fui redirecionada para a página "${paginas.redefinir}"`, () =>
-              expect(perdeuSenha.tituloRedefinir).toBeVisible());
+            await test.step(`E acessei, sem login, a página "${paginas.perdeuSenha}"`, () => perdeuSenha.acessar());
+            await test.step(`Quando preenchi "CPF" com "${evaSouza.identificacao}" e "${campo}" com o valor do cadastro e cliquei em "Enviar"`, () =>
+              perdeuSenha.redefinir(evaSouza.identificacao, dados[chave]));
+            await test.step(`Então a página "${paginas.redefinir}" foi exibida`, () => expect(perdeuSenha.tituloRedefinir).toBeVisible());
           });
         },
       );
@@ -155,19 +153,18 @@ test.describe(
         `${id(2)} - "${evaSouza.identificacao}" com "${campo}" errado NÃO altera a senha`,
         { tag: prioridade('RedefinicaoSenha', id(2)) },
         async ({ browser }) => {
-          const dados = await test.step(`Dado que consultei "${campo}" no cadastro da usuária`, () =>
+          const dados = await test.step(`Dado que consultei, como "Administrador", "${campo}" no cadastro da "${evaSouza.nome}"`, () =>
             lerDadosDoUsuario(browser, evaSouza.nome));
           await semLogin(browser, async (perdeuSenha) => {
-            await test.step(`Quando preenchi "${evaSouza.identificacao}" e "${campo}" errado e cliquei em "Enviar"`, async () => {
-              await perdeuSenha.acessar();
+            await test.step(`E acessei, sem login, a página "${paginas.perdeuSenha}"`, () => perdeuSenha.acessar());
+            await test.step(`Quando preenchi "CPF" com "${evaSouza.identificacao}" e "${campo}" com um valor diferente do cadastro e cliquei em "Enviar"`, async () => {
               const opcoes = await perdeuSenha.blocoSecundario.locator('option').allInnerTexts();
               const errado = Factories.redefinicao.opcaoDiferente(opcoes, dados[chave]) || `${dados[chave]} QA`;
               await perdeuSenha.redefinir(evaSouza.identificacao, errado);
             });
-            await test.step(`Então a mensagem "${mensagens.dadosIncorretos}" foi exibida e a senha NÃO pôde ser alterada`, async () => {
-              await expect(perdeuSenha.mensagemErro).toBeVisible();
-              await expect(perdeuSenha.campoNovaSenha).toHaveCount(0);
-            });
+            await test.step(`Então a mensagem "${mensagens.dadosIncorretos}" foi exibida`, () =>
+              expect(perdeuSenha.mensagemErro).toBeVisible());
+            await test.step(`E a página "${paginas.redefinir}" NÃO foi exibida`, () => expect(perdeuSenha.campoNovaSenha).toHaveCount(0));
           });
         },
       );
@@ -178,24 +175,23 @@ test.describe(
           { tag: prioridade('RedefinicaoSenha', id(3)) },
           async ({ browser }) => {
             // Pedido da QA (23/11): o Adm Cliente confere o "Cargo" e, se estiver preenchido, apaga antes do teste
-            await test.step('Dado que, como Adm Cliente, conferi que o usuário NÃO tem "Cargo" cadastrado (e apaguei, se tinha)', async () => {
+            await test.step(`Dado que conferi, como "Adm Cliente", que "${rayssaLima.nome}" NÃO tem "Cargo" cadastrado (e apaguei, se tinha)`, async () => {
               await comSessao(browser, sessoes.cliente, (pagina) =>
                 new GerenciarUsuariosPage(pagina).garantirSemCargo(rayssaLima.nome, 'cliente'),
               );
               expect((await lerDadosDoUsuario(browser, rayssaLima.nome, sessoes.cliente)).position ?? '').toBe('');
             });
             await semLogin(browser, async (perdeuSenha) => {
-              await test.step(`Quando preenchi "${rayssaLima.identificacao}" e um "Cargo" e cliquei em "Enviar"`, async () => {
-                await perdeuSenha.acessar();
+              await test.step(`E acessei, sem login, a página "${paginas.perdeuSenha}"`, () => perdeuSenha.acessar());
+              await test.step(`Quando preenchi "CPF" com "${rayssaLima.identificacao}" e "Cargo" com um cargo e cliquei em "Enviar"`, async () => {
                 const opcoes = await perdeuSenha.blocoSecundario.locator('option').allInnerTexts();
                 // "Cargo" no "Perdeu a senha?" é campo de texto (sem opções) desde 23/11: usa um cargo qualquer
                 const cargo = Factories.redefinicao.opcaoDiferente(opcoes, '') || 'Analista de Qualidade';
                 await perdeuSenha.redefinir(rayssaLima.identificacao, cargo);
               });
-              await test.step(`Então a mensagem "${mensagens.dadosIncorretos}" foi exibida e a senha NÃO pôde ser alterada`, async () => {
-                await expect(perdeuSenha.mensagemErro).toBeVisible();
-                await expect(perdeuSenha.campoNovaSenha).toHaveCount(0);
-              });
+              await test.step(`Então a mensagem "${mensagens.dadosIncorretos}" foi exibida`, () =>
+                expect(perdeuSenha.mensagemErro).toBeVisible());
+              await test.step(`E a página "${paginas.redefinir}" NÃO foi exibida`, () => expect(perdeuSenha.campoNovaSenha).toHaveCount(0));
             });
           },
         );
@@ -211,9 +207,9 @@ test.describe(
         `${id(0)} - "${campo}" configurado como obrigatório, único e visível para o usuário`,
         { tag: prioridade('RedefinicaoSenha', id(0)) },
         async ({ camposPerfil }) => {
-          await test.step(`Quando configurei "${campo}" com Obrigatório "Sim", Única "Sim" e "${configuracaoPrimario.visibilidade}"`, () =>
+          await test.step(`Quando, como "Administrador", configurei "${campo}" com Obrigatório "Sim", Única "Sim" e "${configuracaoPrimario.visibilidade}"`, () =>
             camposPerfil.configurar(campo, configuracaoPrimario));
-          await test.step('Então a configuração do campo ficou gravada', async () =>
+          await test.step(`Então, ao reabrir "${campo}", Obrigatório "Sim", Única "Sim" e "${configuracaoPrimario.visibilidade}" continuaram gravados`, async () =>
             expect(await camposPerfil.lerConfiguracao(campo)).toEqual(configuracaoPrimario));
         },
       );
@@ -223,7 +219,8 @@ test.describe(
         `${id(1)} - "${campo}" exibido para seleção no "Campo primário" e no "Campo secundário"`,
         { tag: prioridade('RedefinicaoSenha', id(1)) },
         async ({ configuracaoRedefinicao: config }) => {
-          await test.step('Quando acessei "Configurações - Redefinição de senha personalizada"', () => config.acessar());
+          await test.step('Quando acessei, como "Administrador", "Configurações - Redefinição de senha personalizada"', () =>
+            config.acessar());
           await test.step(`Então a opção "${campo}" foi exibida no "Campo primário"`, async () =>
             expect(await config.opcoes(config.campoPrimario)).toContain(campo));
           await test.step(`E a opção "${campo}" também foi exibida no "Campo secundário"`, async () =>
@@ -235,7 +232,7 @@ test.describe(
         `${id(2)} - Com "A informação deve ser única?" = "Não", "${campo}" NÃO aparece no "Campo primário"`,
         { tag: prioridade('RedefinicaoSenha', id(2)) },
         async ({ camposPerfil, configuracaoRedefinicao: config }) => {
-          await test.step(`Quando alterei "A informação deve ser única?" de "${campo}" para "Não"`, () =>
+          await test.step(`Quando, como "Administrador", alterei "A informação deve ser única?" de "${campo}" para "Não"`, () =>
             camposPerfil.configurar(campo, { unica: 'Não' }));
           await test.step(`Então a opção "${campo}" NÃO foi exibida no "Campo primário"`, async () => {
             await config.acessar();
@@ -252,7 +249,7 @@ test.describe(
         `${id} - Com "A informação deve ser única?" = "Sim" e "Este campo é obrigatório?" = "Não", "${campo}" NÃO aparece no "Campo primário"`,
         { tag: prioridade('RedefinicaoSenha', id) },
         async ({ camposPerfil, configuracaoRedefinicao: config }) => {
-          await test.step(`Quando configurei "${campo}" com Única "Sim", Obrigatório "Não" e "${configuracaoPrimario.visibilidade}"`, () =>
+          await test.step(`Quando, como "Administrador", configurei "${campo}" com Única "Sim", Obrigatório "Não" e "${configuracaoPrimario.visibilidade}"`, () =>
             camposPerfil.configurar(campo, { ...configuracaoPrimario, obrigatorio: 'Não' }));
           await test.step(`Então a opção "${campo}" NÃO foi exibida no "Campo primário"`, async () => {
             await config.acessar();
@@ -268,22 +265,20 @@ test.describe(
       `RP08 - "${rayssaLima.identificacao}" sem "Cidade de Nascimento" cadastrada NÃO altera a senha`,
       { tag: prioridade('RedefinicaoSenha', 'RP08') },
       async ({ browser, camposPerfil, configuracaoRedefinicao: config }) => {
-        await test.step('Dado que o usuário NÃO tem "Cidade de Nascimento" cadastrada', async () =>
+        await test.step(`Dado que conferi, como "Administrador", que "${rayssaLima.nome}" NÃO tem "Cidade de Nascimento" cadastrada`, async () =>
           expect((await lerDadosDoUsuario(browser, rayssaLima.nome)).city ?? '').toBe(''));
-        await test.step(`E configurei "Cidade de Nascimento" com Obrigatório "Sim" e "${visibilidades.usuario}" no "Campo secundário"`, async () => {
+        await test.step(`E configurei, como "Administrador", "Cidade de Nascimento" com Obrigatório "Sim" e "${visibilidades.usuario}" no "Campo secundário"`, async () => {
           await camposPerfil.configurar('Cidade de Nascimento', { obrigatorio: 'Sim', visibilidade: visibilidades.usuario });
           await config.acessar();
           await config.definir(config.campoSecundario, 'Cidade de Nascimento');
         });
         await semLogin(browser, async (perdeuSenha) => {
-          await test.step(`Quando preenchi "${rayssaLima.identificacao}" e uma "Cidade de Nascimento" e cliquei em "Enviar"`, async () => {
-            await perdeuSenha.acessar();
-            await perdeuSenha.redefinir(rayssaLima.identificacao, Factories.redefinicao.cidade());
-          });
-          await test.step(`Então a mensagem "${mensagens.dadosIncorretos}" foi exibida e a senha NÃO pôde ser alterada`, async () => {
-            await expect(perdeuSenha.mensagemErro).toBeVisible();
-            await expect(perdeuSenha.campoNovaSenha).toHaveCount(0);
-          });
+          await test.step(`E acessei, sem login, a página "${paginas.perdeuSenha}"`, () => perdeuSenha.acessar());
+          await test.step(`Quando preenchi "CPF" com "${rayssaLima.identificacao}" e "Cidade de Nascimento" com uma cidade e cliquei em "Enviar"`, () =>
+            perdeuSenha.redefinir(rayssaLima.identificacao, Factories.redefinicao.cidade()));
+          await test.step(`Então a mensagem "${mensagens.dadosIncorretos}" foi exibida`, () =>
+            expect(perdeuSenha.mensagemErro).toBeVisible());
+          await test.step(`E a página "${paginas.redefinir}" NÃO foi exibida`, () => expect(perdeuSenha.campoNovaSenha).toHaveCount(0));
         });
       },
     );
@@ -294,24 +289,23 @@ test.describe(
       'RP12 - Com "Telefone" no "Campo secundário", identificação errada e telefone errado NÃO altera a senha',
       { tag: prioridade('RedefinicaoSenha', 'RP12') },
       async ({ browser, camposPerfil, configuracaoRedefinicao: config }) => {
-        await test.step(`Dado que configurei "Telefone" com Obrigatório "Sim", Única "Sim" e "${configuracaoPrimario.visibilidade}"`, () =>
+        await test.step(`Dado que configurei, como "Administrador", "Telefone" com Obrigatório "Sim", Única "Sim" e "${configuracaoPrimario.visibilidade}"`, () =>
           camposPerfil.configurar('Telefone', configuracaoPrimario));
-        await test.step('Quando troquei o "Campo secundário" para "Telefone" e salvei', async () => {
+        await test.step('Quando, como "Administrador", troquei o "Campo secundário" para "Telefone" e salvei', async () => {
           await config.acessar();
           await config.definir(config.campoSecundario, 'Telefone');
         });
         await semLogin(browser, async (perdeuSenha) => {
-          await test.step('Então "Perdeu a senha?" exibiu os campos "CPF" e "Telefone"', async () => {
+          await test.step(`Então, sem login, a página "${paginas.perdeuSenha}" exibiu o primeiro campo "CPF" e o segundo "Telefone"`, async () => {
             await perdeuSenha.acessar();
             await expect(perdeuSenha.rotuloDoCampo(perdeuSenha.blocoPrimario)).toHaveText('CPF');
             await expect(perdeuSenha.rotuloDoCampo(perdeuSenha.blocoSecundario)).toHaveText('Telefone');
           });
-          await test.step('Quando preenchi uma identificação errada e um telefone errado e cliquei em "Enviar"', () =>
+          await test.step('Quando preenchi "CPF" com uma identificação não cadastrada e "Telefone" com um telefone qualquer e cliquei em "Enviar"', () =>
             perdeuSenha.redefinir(Factories.redefinicao.identificacaoInexistente(), Factories.redefinicao.telefone()));
-          await test.step(`Então a mensagem "${mensagens.dadosIncorretos}" foi exibida e a senha NÃO pôde ser alterada`, async () => {
-            await expect(perdeuSenha.mensagemErro).toBeVisible();
-            await expect(perdeuSenha.campoNovaSenha).toHaveCount(0);
-          });
+          await test.step(`Então a mensagem "${mensagens.dadosIncorretos}" foi exibida`, () =>
+            expect(perdeuSenha.mensagemErro).toBeVisible());
+          await test.step(`E a página "${paginas.redefinir}" NÃO foi exibida`, () => expect(perdeuSenha.campoNovaSenha).toHaveCount(0));
         });
       },
     );

@@ -9,19 +9,20 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
     test.use({ ...dispositivo, storageState: sessoes.estudante });
 
     test(`Cursos recomendados - ${tipo} ${resolucao}`, { tag: prioridade('SkillLink') }, async ({ page, cursosRecomendados }) => {
-      await test.step('Quando acessei a "Página inicial" com a Eva Souza', () => cursosRecomendados.acessarHome());
+      await test.step(`Dado que acessei, como "Estudante", a "Página inicial" em ${tipo} ${resolucao}`, () =>
+        cursosRecomendados.acessarHome());
       await test.step('Então o bloco "Cursos recomendados para o seu cargo" e o "Ver todos" ficaram dentro da tela', async () => {
         expect((await cursosRecomendados.idsDoBloco()).length).toBeGreaterThan(0);
         await cursosRecomendados.verTodos.scrollIntoViewIfNeeded();
         await expect(cursosRecomendados.verTodos).toBeInViewport();
-        expect(await temRolagemHorizontal(page)).toBe(false);
       });
-      await test.step('Quando abri o "Ver todos", então a busca e os cursos ficaram visíveis, sem rolagem horizontal', async () => {
-        await cursosRecomendados.acessarPagina();
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('Quando abri o "Ver todos"', () => cursosRecomendados.acessarPagina());
+      await test.step('Então a busca e os cursos ficaram visíveis', async () => {
         await expect(cursosRecomendados.busca).toBeVisible();
         expect((await cursosRecomendados.idsDaPagina()).length).toBeGreaterThan(0);
-        expect(await temRolagemHorizontal(page)).toBe(false);
       });
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
     });
   });
 }

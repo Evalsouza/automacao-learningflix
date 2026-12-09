@@ -80,3 +80,5 @@ O Jira não numera os casos; os IDs seguem a ordem em que aparecem.
 | Celular rotacionado | 863x360 |
 | Tablet | 810x1080 |
 | Monitor | 1920x1080 |
+
+- **Padrão de escrita (08/12/2026, Estratégia 7.1):** passos revistos em Dado/Quando/E/Então nos 3 arquivos — perfil dito em cada passo ("como "Estudante"", "sem login"), um Então e os demais resultados com E, resolução no passo de acesso, "NÃO" em maiúsculas. Títulos e IDs sem mudança.

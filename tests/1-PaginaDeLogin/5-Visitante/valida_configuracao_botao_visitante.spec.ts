@@ -24,13 +24,13 @@ test.describe.serial(
       'V18 - Com "Ocultar", "Acessar como visitante" NÃO é exibido na página de login',
       { tag: prioridade('Visitante', 'V18') },
       async ({ browser, gerenciarAutenticacao }) => {
-        await test.step('Quando acessei "Gerenciar autenticação", selecionei "Ocultar" e cliquei em "Salvar mudanças"', async () => {
+        await test.step('Quando, como "Administrador", em "Gerenciar autenticação", selecionei "Ocultar" e cliquei em "Salvar mudanças"', async () => {
           await gerenciarAutenticacao.acessarPelaAdministracao();
           await gerenciarAutenticacao.definirEntradaVisitante('Ocultar');
         });
         await test.step('Então a mensagem "Mudanças gravadas" foi exibida', () =>
           expect(gerenciarAutenticacao.mensagemGravadas).toBeVisible());
-        await test.step('Quando acessei a página de login sem sessão', () =>
+        await test.step('Quando acessei a página de login, sem login', () =>
           comSessao(browser, semSessao, async (pagina) => {
             const visitante = new VisitantePage(pagina);
             await visitante.acessarLogin();
@@ -44,13 +44,13 @@ test.describe.serial(
       'V19 - Com "Mostrar", "Acessar como visitante" volta a ser exibido na página de login',
       { tag: prioridade('Visitante', 'V19') },
       async ({ browser, gerenciarAutenticacao }) => {
-        await test.step('Quando acessei "Gerenciar autenticação", selecionei "Mostrar" e cliquei em "Salvar mudanças"', async () => {
+        await test.step('Quando, como "Administrador", em "Gerenciar autenticação", selecionei "Mostrar" e cliquei em "Salvar mudanças"', async () => {
           await gerenciarAutenticacao.acessarPelaAdministracao();
           await gerenciarAutenticacao.definirEntradaVisitante('Mostrar');
         });
         await test.step('Então a mensagem "Mudanças gravadas" foi exibida', () =>
           expect(gerenciarAutenticacao.mensagemGravadas).toBeVisible());
-        await test.step('Quando acessei a página de login sem sessão', () =>
+        await test.step('Quando acessei a página de login, sem login', () =>
           comSessao(browser, semSessao, async (pagina) => {
             const visitante = new VisitantePage(pagina);
             await visitante.acessarLogin();

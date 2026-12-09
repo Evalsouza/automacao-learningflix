@@ -61,7 +61,7 @@ test.describe('CENÁRIO 1: Cadastro de usuário com Cargo "Comum" — cadastro r
         async ({ browser, page, login, minhaPagina }) => {
           // Cargo comum, sem ser gestor — decisão da QA (09/11)
           if (cargo)
-            await test.step(`Dado que "${cargo}" está com "Cargo Gestor" = "Não" no "Gerenciador de Hierarquia"`, () =>
+            await test.step(`Dado que conferi, como "Administrador", que "${cargo}" está com "Cargo Gestor" = "Não" no "Gerenciador de Hierarquia"`, () =>
               comSessao(browser, sessoes.administrador, async (pagina) => {
                 const hierarquia = new GerenciadorHierarquiaPage(pagina);
                 await hierarquia.acessarCargos();
@@ -123,9 +123,11 @@ ${erro}`);
           { tag: prioridade('Cadastro', id) },
           async ({ browser }) => {
             const lido =
-              await test.step(`Quando acessei com o "${perfil}" "Gerenciar usuários", pesquisei "${usuario.email}" e abri "Editar usuário"`, () =>
-                comSessao(browser, sessao, (pagina) => new GerenciarUsuariosPage(pagina).cargoDoUsuario(usuario.email, perfilDaSessao(sessao))));
-            await test.step(`Então o campo "Cargo" exibiu ${cargoEsperado}, e fechei sem salvar`, () => expect(lido).toBe(cargo));
+              await test.step(`Quando acessei, como "${perfil}", "Gerenciar usuários", pesquisei "${usuario.email}" e abri "Editar usuário", sem salvar`, () =>
+                comSessao(browser, sessao, (pagina) =>
+                  new GerenciarUsuariosPage(pagina).cargoDoUsuario(usuario.email, perfilDaSessao(sessao)),
+                ));
+            await test.step(`Então o campo "Cargo" exibiu ${cargoEsperado}`, () => expect(lido).toBe(cargo));
           },
         );
       }

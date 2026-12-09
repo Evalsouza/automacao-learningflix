@@ -18,13 +18,12 @@ test.describe(
       'C023 - Sidebar Administração exibe "Consumo de IA no LearningFlix", que leva à página de créditos do Skill Link',
       { tag: prioridade('SkillLink', 'C023') },
       async ({ page, creditosSkillLink: creditos }) => {
-        await test.step('Quando acessei "Administração" pelo Sidebar', async () => {
-          await creditos.acessarAdministracaoPeloSidebar();
-        });
+        await test.step('Quando acessei, como "Adm Cliente", "Administração" pelo Sidebar', () =>
+          creditos.acessarAdministracaoPeloSidebar());
         const link = creditos.linkCreditos.first();
         await test.step(`Então a opção "${creditosSkillLink.link}" foi exibida`, () => expect(link).toBeVisible());
-        await test.step(`E, ao clicar, fui redirecionada à página "${creditosSkillLink.titulo}"`, async () => {
-          await link.click();
+        await test.step(`Quando cliquei em "${creditosSkillLink.link}"`, () => link.click());
+        await test.step(`Então a página "${creditosSkillLink.titulo}" foi exibida`, async () => {
           await expect(page).toHaveURL(new RegExp(caminhosSkillLink.creditosCliente));
           await expect(creditos.titulo).toBeVisible();
         });
@@ -32,7 +31,9 @@ test.describe(
     );
 
     test.describe('Página "Consumo de IA no LearningFlix"', () => {
-      test.beforeEach(({ creditosSkillLink: creditos }) => creditos.acessarComoCliente());
+      test.beforeEach(({ creditosSkillLink: creditos }) =>
+        test.step(`Dado que acessei, como "Adm Cliente", a página "${creditosSkillLink.titulo}"`, () => creditos.acessarComoCliente()),
+      );
 
       test(
         'C024 - Os cards "Franquia mensal", "Créditos contratados", "Créditos consumidos" e "Créditos restantes" são exibidos no lugar e com o percentual',
@@ -78,7 +79,7 @@ test.describe(
         `C027 - Com o filtro "${creditosSkillLink.periodoTodo}", os cards são atualizados com o total do período`,
         { tag: prioridade('SkillLink', 'C027') },
         async ({ creditosSkillLink: creditos }) => {
-          const doMes = await test.step(`Dado que selecionei "${creditosSkillLink.periodoMes}"`, async () => {
+          const doMes = await test.step(`E selecionei "${creditosSkillLink.periodoMes}"`, async () => {
             await creditos.selecionarPeriodo(creditosSkillLink.periodoMes);
             return creditos.valor('Créditos consumidos');
           });
@@ -101,14 +102,15 @@ test.describe(
         `C028 - Com o filtro "${creditosSkillLink.periodoMes}", os cards são atualizados conforme o período`,
         { tag: prioridade('SkillLink', 'C028') },
         async ({ creditosSkillLink: creditos }) => {
-          const total = await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}"`, async () => {
+          const total = await test.step(`E selecionei "${creditosSkillLink.periodoTodo}"`, async () => {
             await creditos.selecionarPeriodo(creditosSkillLink.periodoTodo);
             return creditos.valor('Créditos consumidos');
           });
           await test.step(`Quando selecionei "${creditosSkillLink.periodoMes}"`, () =>
             creditos.selecionarPeriodo(creditosSkillLink.periodoMes));
-          await test.step('Então os consumidos passaram a ser só os do mês, e os gráficos continuaram exibidos', async () => {
-            expect(await creditos.valor('Créditos consumidos')).toBeLessThanOrEqual(total);
+          await test.step('Então os consumidos passaram a ser só os do mês', async () =>
+            expect(await creditos.valor('Créditos consumidos')).toBeLessThanOrEqual(total));
+          await test.step('E os gráficos continuaram exibidos', async () => {
             for (const grafico of creditosSkillLink.graficos) await expect(creditos.graficos.filter({ hasText: grafico })).toHaveCount(1);
           });
         },
@@ -118,8 +120,8 @@ test.describe(
         'C034 - Os gráficos "Consumo de créditos por tipo" e "Distribuição do consumo" são exibidos',
         { tag: prioridade('SkillLink', 'C034') },
         async ({ creditosSkillLink: creditos }) => {
-          for (const grafico of creditosSkillLink.graficos)
-            await test.step(`Então o gráfico "${grafico}" foi exibido`, () =>
+          for (const [i, grafico] of creditosSkillLink.graficos.entries())
+            await test.step(`${i === 0 ? 'Então' : 'E'} o gráfico "${grafico}" foi exibido`, () =>
               expect(creditos.graficos.filter({ hasText: grafico })).toHaveCount(1));
         },
       );
@@ -129,7 +131,7 @@ test.describe(
         { tag: prioridade('SkillLink', 'C035') },
         async ({ creditosSkillLink: creditos }) => {
           // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
-          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+          await test.step(`E selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
             creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           await test.step(`Então as colunas ${creditosSkillLink.colunasConsumo.join(', ')} foram exibidas`, async () =>
             expect(await creditos.colunas()).toEqual(creditosSkillLink.colunasConsumo));
@@ -141,15 +143,15 @@ test.describe(
         { tag: prioridade('SkillLink', 'C036') },
         async ({ creditosSkillLink: creditos }) => {
           // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
-          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+          await test.step(`E selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
             creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           // Termo: uma palavra do recurso da 1ª linha — o histórico muda todo dia
-          const termo = await test.step('Dado que li o recurso do primeiro registro', async () => {
+          const termo = await test.step('E li o recurso do primeiro registro', async () => {
             const [recurso] = await creditos.coluna('Recurso');
             return recurso.split(/[^\p{L}\d]+/u).find((p) => p.length >= 5) ?? recurso;
           });
           await test.step(`Quando busquei por "${termo}"`, () => creditos.buscar(termo));
-          await test.step(`Então todos os registros exibidos têm "${termo}" no recurso ou no usuário`, async () => {
+          await test.step(`Então todos os registros exibidos tinham "${termo}" no recurso ou no usuário`, async () => {
             const recursos = await creditos.coluna('Recurso');
             const usuarios = await creditos.coluna('Usuário');
             expect(recursos.length).toBeGreaterThan(0);
@@ -164,7 +166,7 @@ test.describe(
         { tag: prioridade('SkillLink', 'C037') },
         async ({ creditosSkillLink: creditos }) => {
           // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
-          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+          await test.step(`E selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
             creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           await test.step(`Quando selecionei "${creditosSkillLink.tipoFiltrado}" no filtro de tipos`, () =>
             creditos.filtrarTipo(creditosSkillLink.tipoFiltrado));
@@ -181,7 +183,7 @@ test.describe(
         { tag: prioridade('SkillLink', 'C038') },
         async ({ creditosSkillLink: creditos }) => {
           // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
-          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+          await test.step(`E selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
             creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           const linha = creditos.linhas.first();
           const [recurso] = await creditos.coluna('Recurso');
@@ -201,7 +203,7 @@ test.describe(
         { tag: prioridade('SkillLink', 'C039') },
         async ({ page, creditosSkillLink: creditos }) => {
           // O mês atual pode não ter consumo ("Nenhum consumo de créditos registrado até o momento", 01/12): o histórico é lido em "Todo o período"
-          await test.step(`Dado que selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
+          await test.step(`E selecionei "${creditosSkillLink.periodoTodo}", que tem consumo registrado`, () =>
             creditos.selecionarPeriodo(creditosSkillLink.periodoTodo));
           const [recurso] = await creditos.coluna('Recurso');
           const arquivo = await test.step('Quando cliquei em "Exportar"', async () => {
@@ -230,14 +232,17 @@ test.describe(
     // Desde 24/11 os atalhos de competências ficam na página "Skill Link" da Administração, e não mais na de créditos
     // ("Consumo de IA no LearningFlix") — mapeado em 25/11 com o Adm Cliente
     test.describe('Página "Skill Link"', () => {
-      test.beforeEach(({ creditosSkillLink: creditos }) => creditos.acessarPaginaSkillLink());
+      test.beforeEach(({ creditosSkillLink: creditos }) =>
+        test.step('Dado que acessei, como "Adm Cliente", a página "Skill Link" da "Administração"', () =>
+          creditos.acessarPaginaSkillLink()),
+      );
 
       test(
         'C029 - Os atalhos "Cargos", "Cursos", "Vídeos" e "SCORM" são exibidos',
         { tag: prioridade('SkillLink', 'C029') },
         async ({ creditosSkillLink: creditos }) => {
-          for (const nome of ['Cargos', 'Cursos', 'Vídeos', 'SCORM'])
-            await test.step(`Então o atalho "${nome}" foi exibido`, () => expect(creditos.atalho(nome)).toBeVisible());
+          for (const [i, nome] of ['Cargos', 'Cursos', 'Vídeos', 'SCORM'].entries())
+            await test.step(`${i === 0 ? 'Então' : 'E'} o atalho "${nome}" foi exibido`, () => expect(creditos.atalho(nome)).toBeVisible());
         },
       );
 
@@ -259,7 +264,7 @@ test.describe(
               await editar.click();
               await creditos.aguardarCarregar();
             });
-            await test.step('Então fui direcionada à edição do item selecionado', async () => {
+            await test.step('Então a edição do item selecionado foi exibida', async () => {
               await expect(page).toHaveURL(destino);
               // Cursos: janela "Editar configurações do curso" no Gerenciamento de Cursos; atividades: página de edição
               await expect(
@@ -278,7 +283,7 @@ test.describe(
         { tag: prioridade('SkillLink', 'C033') },
         async ({ page, creditosSkillLink: creditos }) => {
           await test.step('Quando cliquei no atalho "Cargos"', () => creditos.atalho('Cargos').click());
-          await test.step('Então fui direcionada à página "Cargos" da Hierarquia', async () => {
+          await test.step('Então a página "Cargos" do Gerenciador de Hierarquia foi exibida', async () => {
             await expect(page).toHaveURL(/\/local\/hierarchy\//);
             await expect(page.getByRole('heading', { name: /cargos/i }).first()).toBeVisible();
           });
@@ -298,18 +303,18 @@ test.describe(
       `C041 - Pelo caminho "Administração do site → Relatórios", a página exibe "${creditosSkillLink.modificar}" e valores em "US$"; a alteração é em créditos`,
       { tag: prioridade('SkillLink', 'C041') },
       async ({ page, creditosSkillLink: creditos, modificarCreditos }) => {
-        await test.step(`Quando acessei "Administração do site → Relatórios → ${creditosSkillLink.link}"`, async () => {
+        await test.step(`Quando acessei, como "Administrador", "Administração do site → Relatórios → ${creditosSkillLink.link}"`, async () => {
           await creditos.acessarPorRelatorios();
           await expect(page).toHaveURL(new RegExp(caminhosSkillLink.creditosAdmin));
         });
-        await test.step(`Então o botão "${creditosSkillLink.modificar}" e os valores em "US$" foram exibidos`, async () => {
-          await expect(creditos.modificar.first()).toBeVisible();
-          await expect(creditos.cards).toContainText('US$');
-        });
+        await test.step(`Então o botão "${creditosSkillLink.modificar}" foi exibido`, () =>
+          expect(creditos.modificar.first()).toBeVisible());
+        await test.step('E os valores em "US$" foram exibidos nos cards', () => expect(creditos.cards).toContainText('US$'));
         // A alteração é feita só em créditos; a grade de resultado mostra o valor em dólares (QA, 19/11)
         await test.step(`Quando abri "${creditosSkillLink.modificar}"`, () => modificarCreditos.acessar());
-        await test.step('Então a alteração é informada em créditos e a grade exibe o valor em dólares', async () => {
-          await expect(modificarCreditos.quantidade).toBeVisible();
+        await test.step('Então o campo "Quantidade de créditos" foi exibido, para a alteração em créditos', () =>
+          expect(modificarCreditos.quantidade).toBeVisible());
+        await test.step('E a grade exibiu "Valor em dólares (US$)" em dólares e "Créditos" sem "US$"', async () => {
           const dolares = await modificarCreditos.coluna('Valor em dólares (US$)');
           expect(dolares.length).toBeGreaterThan(0);
           for (const valor of dolares) expect(valor).toContain('US$');
@@ -319,7 +324,9 @@ test.describe(
     );
 
     test.describe('Página "Modificar créditos"', () => {
-      test.beforeEach(({ modificarCreditos }) => modificarCreditos.acessar());
+      test.beforeEach(({ modificarCreditos }) =>
+        test.step('Dado que acessei, como "Administrador", a página "Modificar créditos"', () => modificarCreditos.acessar()),
+      );
 
       test(
         'C042 - O subtítulo da página "Modificar créditos" é exibido no topo',
@@ -334,7 +341,7 @@ test.describe(
         'C046 - "Quantidade de créditos" vazio NÃO é aceito por ser campo obrigatório',
         { tag: prioridade('SkillLink', 'C046') },
         async ({ modificarCreditos }) => {
-          const antes = await modificarCreditos.estado();
+          const antes = await test.step('E li o saldo e o histórico', () => modificarCreditos.estado());
           await test.step('Quando deixei o campo vazio e cliquei em "Ajustar créditos"', async () => {
             await expect(modificarCreditos.quantidade).toHaveValue('');
             await modificarCreditos.ajustar.click();
@@ -350,7 +357,7 @@ test.describe(
         'C047 - "Cancelar" depois de preencher a quantidade aborta a operação sem alterar saldo e histórico',
         { tag: prioridade('SkillLink', 'C047') },
         async ({ modificarCreditos }) => {
-          const antes = await modificarCreditos.estado();
+          const antes = await test.step('E li o saldo e o histórico', () => modificarCreditos.estado());
           await test.step(`Quando preenchi "${creditosSkillLink.quantidadeValida}" e cliquei em "Cancelar"`, async () => {
             await modificarCreditos.quantidade.fill(creditosSkillLink.quantidadeValida);
             await modificarCreditos.cancelar.click();
@@ -376,10 +383,10 @@ test.describe(
         'C049 - Os registros apresentam data e hora, tipo, usuário responsável e valor do crédito',
         { tag: prioridade('SkillLink', 'C049') },
         async ({ modificarCreditos }) => {
-          await test.step('Então cada registro tem data e hora da ação', async () => {
+          await test.step('Então cada registro tinha data e hora da ação', async () => {
             for (const data of await modificarCreditos.coluna('Data')) expect(data).toMatch(/\d{1,2}\/\d{1,2}\/\d{2,4}\s+\d{2}:\d{2}/);
           });
-          await test.step('E o tipo, o usuário e o valor do crédito preenchidos', async () => {
+          await test.step('E cada registro tinha o tipo, o usuário e o valor do crédito preenchidos', async () => {
             for (const coluna of ['Tipo', 'Usuário', 'Créditos']) expect(await modificarCreditos.coluna(coluna)).not.toContain('');
           });
         },
@@ -409,7 +416,7 @@ test.describe(
         'C051 - Registros já efetivados no histórico NÃO podem ser alterados ou excluídos',
         { tag: prioridade('SkillLink', 'C051') },
         async ({ modificarCreditos }) => {
-          await test.step('Então as linhas do histórico NÃO têm links, botões ou campos de edição', async () => {
+          await test.step('Então as linhas do histórico NÃO tinham links, botões ou campos de edição', async () => {
             await expect(modificarCreditos.linhas.first()).toBeVisible();
             await expect(modificarCreditos.linhas.locator('a, button, input')).toHaveCount(0);
           });
@@ -420,7 +427,8 @@ test.describe(
         'C052 - Ao atingir o limite de registros por página, a paginação padrão permite navegar entre os dados',
         { tag: prioridade('SkillLink', 'C052') },
         async ({ modificarCreditos }) => {
-          const primeira = (await modificarCreditos.linhas.allInnerTexts()).join('|');
+          const primeira = await test.step('E li os registros da página 1', async () =>
+            (await modificarCreditos.linhas.allInnerTexts()).join('|'));
           await test.step('Quando cliquei na página "2" da paginação', async () => {
             await modificarCreditos.paginacao.getByRole('link', { name: '2', exact: true }).first().click();
             await modificarCreditos.aguardarCarregar();

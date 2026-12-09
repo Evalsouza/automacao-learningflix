@@ -20,17 +20,18 @@ test.beforeAll(async ({ browser }) => {
   await garantirRedefinicaoPersonalizada(browser, false);
 });
 
-test.beforeEach(({ perdeuSenha }) => perdeuSenha.acessarPeloLogin());
+test.beforeEach(({ perdeuSenha }) =>
+  test.step('Dado que acessei a página de login, sem login, e cliquei em "Esqueci a senha"', () => perdeuSenha.acessarPeloLogin()),
+);
 
 test.describe('Redefinição de senha padrão', { tag: '@dt-pagina-de-login' }, () => {
   test(
     'RS01 - "Perdeu a senha?" exibe as duas formas de recuperar o acesso',
     { tag: prioridade('RedefinicaoSenha', 'RS01') },
     async ({ perdeuSenha }) => {
-      await test.step(`Então a página "${paginas.perdeuSenha}" exibiu a recuperação pela identificação de usuário (CPF) e pelo e-mail`, async () => {
-        await expect(perdeuSenha.campoIdentificacaoPadrao, motivoPadraoIndisponivel).toBeVisible();
-        await expect(perdeuSenha.campoEmailPadrao, motivoPadraoIndisponivel).toBeVisible();
-      });
+      await test.step(`Então a página "${paginas.perdeuSenha}" exibiu a busca pela identificação de usuário (CPF)`, () =>
+        expect(perdeuSenha.campoIdentificacaoPadrao, motivoPadraoIndisponivel).toBeVisible());
+      await test.step('E exibiu a busca pelo e-mail', () => expect(perdeuSenha.campoEmailPadrao, motivoPadraoIndisponivel).toBeVisible());
     },
   );
 
@@ -38,14 +39,15 @@ test.describe('Redefinição de senha padrão', { tag: '@dt-pagina-de-login' }, 
     'RS02 - "Buscar" pela identificação de usuário confirma a recuperação e "Continuar" volta para o login',
     { tag: prioridade('RedefinicaoSenha', 'RS02') },
     async ({ page, perdeuSenha }) => {
-      await test.step(`Quando informei "${usuarios.estudante.identificacao}" e cliquei em "Buscar"`, async () => {
+      await test.step(`Quando informei "${usuarios.estudante.identificacao}" na identificação de usuário e cliquei em "Buscar"`, async () => {
         await expect(perdeuSenha.campoIdentificacaoPadrao, motivoPadraoIndisponivel).toBeVisible();
         await perdeuSenha.campoIdentificacaoPadrao.fill(usuarios.estudante.identificacao);
         await perdeuSenha.botaoBuscarIdentificacao.click();
       });
-      await test.step('Então foi exibida a página para confirmar a recuperação', () => expect(perdeuSenha.botaoContinuar).toBeVisible());
+      await test.step('Então a confirmação da recuperação foi exibida, com o botão "Continuar"', () =>
+        expect(perdeuSenha.botaoContinuar).toBeVisible());
       await test.step('Quando cliquei em "Continuar"', () => perdeuSenha.botaoContinuar.click());
-      await test.step('Então fui redirecionada para a página de login', () => expect(page).toHaveURL(/\/login\/index\.php/));
+      await test.step('Então a página de login foi exibida', () => expect(page).toHaveURL(/\/login\/index\.php/));
     },
   );
 
@@ -53,14 +55,15 @@ test.describe('Redefinição de senha padrão', { tag: '@dt-pagina-de-login' }, 
     'RS03 - "Buscar" pelo e-mail confirma a recuperação e "Continuar" volta para o login',
     { tag: prioridade('RedefinicaoSenha', 'RS03') },
     async ({ page, perdeuSenha }) => {
-      await test.step(`Quando informei "${emailDaEstudante}" e cliquei em "Buscar"`, async () => {
+      await test.step(`Quando informei "${emailDaEstudante}" no e-mail e cliquei em "Buscar"`, async () => {
         await expect(perdeuSenha.campoEmailPadrao, motivoPadraoIndisponivel).toBeVisible();
         await perdeuSenha.campoEmailPadrao.fill(emailDaEstudante);
         await perdeuSenha.botaoBuscarEmail.click();
       });
-      await test.step('Então foi exibida a página para confirmar a recuperação', () => expect(perdeuSenha.botaoContinuar).toBeVisible());
+      await test.step('Então a confirmação da recuperação foi exibida, com o botão "Continuar"', () =>
+        expect(perdeuSenha.botaoContinuar).toBeVisible());
       await test.step('Quando cliquei em "Continuar"', () => perdeuSenha.botaoContinuar.click());
-      await test.step('Então fui redirecionada para a página de login', () => expect(page).toHaveURL(/\/login\/index\.php/));
+      await test.step('Então a página de login foi exibida', () => expect(page).toHaveURL(/\/login\/index\.php/));
     },
   );
 
@@ -72,7 +75,7 @@ test.describe('Redefinição de senha padrão', { tag: '@dt-pagina-de-login' }, 
         await expect(perdeuSenha.voltarAoAcesso, motivoPadraoIndisponivel).toBeVisible();
         await perdeuSenha.voltarAoAcesso.click();
       });
-      await test.step('Então fui redirecionada para a página de login', () => expect(page).toHaveURL(/\/login\/index\.php/));
+      await test.step('Então a página de login foi exibida', () => expect(page).toHaveURL(/\/login\/index\.php/));
     },
   );
 

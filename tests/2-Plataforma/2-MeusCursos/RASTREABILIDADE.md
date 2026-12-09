@@ -134,3 +134,4 @@ Arquivos: `valida_*.spec.ts` para as validações funcionais e `validacao_respon
 | Celular rotacionado | 863x360 |
 | Tablet | 810x1080 |
 | Monitor | 1920x1080 |
+- **Padrão de escrita (08/12/2026, Estratégia 7.1):** passos revistos em Dado/Quando/E/Então nos 5 arquivos — perfil dito em cada passo (como Administrador, como Estudante), passos "Quando …, então …" separados em Quando e Então (MC03, OB02–OB05, OB10, OB15, MC21, MC22, responsividade), MC11/MC13 com a mensagem e o valor em passos próprios, login do usuário novo como Dado no beforeEach, "NÃO" em maiúsculas. Títulos, IDs e verificações sem mudança.

@@ -10,7 +10,8 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
     test.use({ ...dispositivo, storageState: { cookies: [], origins: [] } });
 
     test(`Criar conta - ${tipo} ${resolucao}`, { tag: prioridade('Cadastro') }, async ({ page, criarConta }) => {
-      await criarConta.acessarPeloLogin();
+      await test.step(`Dado que acessei a página de login, sem login, em ${tipo} ${resolucao}, e cliquei em "Criar uma conta"`, () =>
+        criarConta.acessarPeloLogin());
 
       await test.step('Então os campos da "Verificação de idade e localização" e o botão "Continuar" ficaram dentro da tela', async () => {
         for (const elemento of [criarConta.campoIdade, criarConta.campoPaisVerificacao, criarConta.botaoContinuar]) {
@@ -18,9 +19,9 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
           await expect(elemento).toBeInViewport();
         }
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
 
-      await test.step('Quando preenchi idade e país e cliquei em "Continuar"', () =>
+      await test.step('Quando informei uma idade adulta e o país e cliquei em "Continuar"', () =>
         criarConta.verificarIdadeELocalizacao(Factories.cadastro.idadeAdulta(), pais));
       await test.step('Então os campos "CPF", "Senha" e "Cargo" e o botão "Criar minha conta" da "Nova conta" ficaram dentro da tela', async () => {
         for (const elemento of [
@@ -33,11 +34,11 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
           await expect(elemento).toBeInViewport();
         }
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
 
       await test.step(`Quando selecionei o cargo "${cargos.analistaDeQualidade}"`, () =>
         criarConta.selecionarCargo(cargos.analistaDeQualidade));
-      await test.step('Então o cargo ficou selecionado', () =>
+      await test.step(`Então o cargo "${cargos.analistaDeQualidade}" ficou selecionado no campo "Cargo"`, () =>
         expect(criarConta.selectCargo.locator('option:checked')).toHaveText(cargos.analistaDeQualidade));
 
       await test.step('Quando cliquei em "Criar minha conta" sem preencher os campos obrigatórios', () =>
@@ -50,7 +51,7 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
           await expect(aviso).toBeInViewport();
         }
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
     });
   });
 }

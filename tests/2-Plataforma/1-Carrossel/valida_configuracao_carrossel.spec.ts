@@ -76,7 +76,7 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
     'CR10 - "Adicionar um novo slide" adiciona um slide ao carrossel, sem a opção "Alinhamento"',
     { tag: prioridade('Carrossel', 'CR10') },
     async ({ configuracaoCarrossel: config }) => {
-      await test.step('Quando acessei a aba "Carrossel da Página Inicial" e cliquei em "Adicionar um novo slide"', async () => {
+      await test.step('Quando acessei, como "Administrador", a aba "Carrossel da Página Inicial" e cliquei em "Adicionar um novo slide"', async () => {
         await config.acessar();
         await config.adicionarSlide();
       });
@@ -97,7 +97,7 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
       // Envio da imagem e salvamento levaram 308 s na semanal de 27/11 — QA, 02/12
       test.setTimeout(480_000);
       const n = await slideDeTesteAtual(config);
-      await test.step(`Quando configurei o slide ${n} com "${slideDeTeste.titulo}", a imagem de 1280x720 pixels e cliquei em "Salvar mudanças"`, async () => {
+      await test.step(`Quando, como "Administrador", configurei o slide ${n} com "${slideDeTeste.titulo}", a imagem de 1280x720 pixels e cliquei em "Salvar mudanças"`, async () => {
         await config.campo(n, 'title').fill(slideDeTeste.titulo);
         await config.campo(n, 'titlecolor').fill(slideDeTeste.corDoTitulo);
         await config.campo(n, 'lang').selectOption(slideDeTeste.idioma);
@@ -107,7 +107,7 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
       });
       await test.step(`Então a mensagem "${mensagensCarrossel.gravadas}" foi exibida`, () =>
         expect(config.mensagem(mensagensCarrossel.gravadas)).toBeVisible());
-      await test.step(`E a Estudante viu o slide "${slideDeTeste.titulo}" com o link "${slideDeTeste.url}" na Página inicial`, async () => {
+      await test.step(`E, como "Estudante", o slide "${slideDeTeste.titulo}" foi exibido na "Página inicial" com o link "${slideDeTeste.url}"`, async () => {
         const { titulos, links } = await slidesDaEstudante(browser);
         expect(titulos.some((t) => t.includes(slideDeTeste.titulo))).toBe(true);
         expect(links).toContain(slideDeTeste.url);
@@ -120,7 +120,7 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
     { tag: prioridade('Carrossel', 'CR12') },
     async ({ configuracaoCarrossel: config }) => {
       const n = await slideDeTesteAtual(config);
-      await test.step(`Quando excluí a imagem do slide ${n}, confirmando "${mensagensCarrossel.confirmarExclusaoArquivo}"`, async () => {
+      await test.step(`Quando, como "Administrador", excluí a imagem do slide ${n}, confirmando "${mensagensCarrossel.confirmarExclusaoArquivo}"`, async () => {
         await expect(config.arquivosDoSlide(n)).not.toHaveCount(0);
         await config.excluirArquivo(n);
       });
@@ -143,7 +143,7 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
       // Pixels aleatórios não comprimem: 2400x1400 em RGB passa de 10 MB
       const grande = arquivoPng('carrossel-acima-5mb.png', 2400, 1400, 'ruido');
       expect(grande.buffer.length).toBeGreaterThan(5 * 1024 * 1024);
-      await test.step('Quando enviei uma imagem acima de 5 MB e cliquei em "Salvar mudanças"', async () => {
+      await test.step('Quando, como "Administrador", enviei uma imagem acima de 5 MB e cliquei em "Salvar mudanças"', async () => {
         if (await config.arquivosDoSlide(n).count()) await config.excluirArquivo(n);
         await config.enviarArquivo(n, grande);
         await config.salvar();
@@ -160,14 +160,14 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
     { tag: prioridade('Carrossel', 'CR14') },
     async ({ browser, configuracaoCarrossel: config }) => {
       const n = await slideDeTesteAtual(config);
-      await test.step(`Quando alterei o "Idioma Slides ${n}" para "English", com a imagem de 1280x720, e cliquei em "Salvar mudanças"`, async () => {
+      await test.step(`Quando, como "Administrador", alterei o "Idioma Slides ${n}" para "English", com a imagem de 1280x720, e cliquei em "Salvar mudanças"`, async () => {
         if (await config.arquivosDoSlide(n).count()) await config.excluirArquivo(n);
         await config.enviarArquivo(n, arquivoPng('carrossel-1280x720.png', 1280, 720));
         await config.campo(n, 'lang').selectOption(slideDeTeste.idiomaDiferente);
         await config.salvar();
         await expect(config.mensagem(mensagensCarrossel.gravadas)).toBeVisible();
       });
-      await test.step(`Então a Estudante NÃO viu o slide "${slideDeTeste.titulo}" na Página inicial`, async () => {
+      await test.step(`Então, como "Estudante", o slide "${slideDeTeste.titulo}" NÃO foi exibido na "Página inicial"`, async () => {
         const { titulos } = await slidesDaEstudante(browser);
         expect(titulos.some((t) => t.includes(slideDeTeste.titulo))).toBe(false);
       });
@@ -180,14 +180,14 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
     async ({ browser, configuracaoCarrossel: config }) => {
       test.fixme(!existsSync(videoDeTeste), `Depende do vídeo de teste: coloque um mp4 pequeno em ${videoDeTeste}`);
       const n = await slideDeTesteAtual(config);
-      await test.step(`Quando troquei a imagem do slide ${n} pelo vídeo, com o idioma "Português - Brasil", e cliquei em "Salvar mudanças"`, async () => {
+      await test.step(`Quando, como "Administrador", troquei a imagem do slide ${n} pelo vídeo, com o idioma "Português - Brasil", e cliquei em "Salvar mudanças"`, async () => {
         if (await config.arquivosDoSlide(n).count()) await config.excluirArquivo(n);
         await config.enviarArquivo(n, videoDeTeste);
         await config.campo(n, 'lang').selectOption(slideDeTeste.idioma);
         await config.salvar();
         await expect(config.mensagem(mensagensCarrossel.gravadas)).toBeVisible();
       });
-      await test.step('Então a Estudante viu o vídeo no slide de teste da Página inicial', async () => {
+      await test.step('Então, como "Estudante", o vídeo foi exibido no slide de teste da "Página inicial"', async () => {
         const { videos } = await slidesDaEstudante(browser);
         expect(videos.some((v) => v.endsWith('video.mp4'))).toBe(true);
       });
@@ -198,13 +198,13 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
     `CR16 - Com "Intervalo (em segundos)" = ${intervaloDeTeste}, os slides trocam em até ${intervaloDeTeste} segundos`,
     { tag: prioridade('Carrossel', 'CR16') },
     async ({ browser, configuracaoCarrossel: config }) => {
-      await test.step(`Quando alterei o "Intervalo (em segundos)" para ${intervaloDeTeste} e cliquei em "Salvar mudanças"`, async () => {
+      await test.step(`Quando, como "Administrador", alterei o "Intervalo (em segundos)" para ${intervaloDeTeste} e cliquei em "Salvar mudanças"`, async () => {
         await config.acessar();
         await config.intervalo.fill(String(intervaloDeTeste));
         await config.salvar();
         await expect(config.mensagem(mensagensCarrossel.gravadas)).toBeVisible();
       });
-      await test.step(`Então, na Página inicial da Estudante, o carrossel trocou de slide em até ${intervaloDeTeste} segundos`, () =>
+      await test.step(`Então, como "Estudante", o carrossel da "Página inicial" trocou de slide em até ${intervaloDeTeste} segundos`, () =>
         comVideos(browser, sessoes.estudante, async (page) => {
           const carrossel = new CarrosselPage(page);
           await carrossel.acessar();
@@ -221,17 +221,17 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
     'CR17 - Com "Habilita o Carrossel" desmarcado, o carrossel NÃO é exibido na Página inicial',
     { tag: prioridade('Carrossel', 'CR17') },
     async ({ browser, configuracaoCarrossel: config }) => {
-      await test.step('Quando desmarquei "Habilita o Carrossel" e cliquei em "Salvar mudanças"', async () => {
+      await test.step('Quando, como "Administrador", desmarquei "Habilita o Carrossel" e cliquei em "Salvar mudanças"', async () => {
         await config.acessar();
         await config.habilitar.uncheck();
         await config.salvar();
         await expect(config.mensagem(mensagensCarrossel.gravadas)).toBeVisible();
       });
-      for (const [perfil, sessao] of [
+      for (const [i, [perfil, sessao]] of [
         ['Administrador', sessoes.administrador],
         ['Estudante', sessoes.estudante],
-      ])
-        await test.step(`Então o "${perfil}" NÃO viu o carrossel na Página inicial`, () =>
+      ].entries())
+        await test.step(`${i === 0 ? 'Então' : 'E'}, como "${perfil}", o carrossel NÃO foi exibido na "Página inicial"`, () =>
           comVideos(browser, sessao, async (page) => {
             const carrossel = new CarrosselPage(page);
             await carrossel.acessar();
@@ -245,13 +245,13 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
     `CR18 - "Cor da Marca" ${corDaMarcaDeTeste} é aplicada ao tema`,
     { tag: prioridade('Carrossel', 'CR18') },
     async ({ browser, tema }) => {
-      await test.step(`Quando alterei a "Cor da Marca" para ${corDaMarcaDeTeste} em "Configurações gerais" e cliquei em "Salvar mudanças"`, async () => {
+      await test.step(`Quando, como "Administrador", alterei a "Cor da Marca" para ${corDaMarcaDeTeste} em "Configurações gerais" e cliquei em "Salvar mudanças"`, async () => {
         await tema.acessar();
         await tema.corDaMarca.fill(corDaMarcaDeTeste);
         await tema.botaoSalvar.click();
         await tema.mensagemGravada.waitFor();
       });
-      await test.step(`Então o estilo da Página inicial da Estudante passou a usar a cor ${corDaMarcaDeTeste}`, () =>
+      await test.step(`Então, como "Estudante", o estilo da "Página inicial" passou a usar a cor ${corDaMarcaDeTeste}`, () =>
         comVideos(browser, sessoes.estudante, async (page) => {
           await new CarrosselPage(page).acessar();
           const cor = corDaMarcaDeTeste.toLowerCase();
@@ -273,7 +273,7 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
     { tag: prioridade('Carrossel', 'CR19') },
     async ({ browser, configuracaoCarrossel: config }) => {
       const n = await slideDeTesteAtual(config);
-      await test.step(`Quando cliquei em "Remover o slide ${n}"`, () => config.abrirRemocao(n));
+      await test.step(`Quando, como "Administrador", cliquei em "Remover o slide ${n}"`, () => config.abrirRemocao(n));
       await test.step(`Então a mensagem "${mensagensCarrossel.confirmarRemocao(n)}" foi exibida`, () =>
         expect(config.mensagem(mensagensCarrossel.confirmarRemocao(n))).toBeVisible());
       await test.step('Quando cliquei em "Continuar"', () => config.botaoContinuar.click());
@@ -283,7 +283,7 @@ test.describe('CASOS DE TESTE 01: configuração do Carrossel', { tag: ['@dt-car
         await config.acessar();
         expect(await config.quantidadeDeSlides()).toBe(inicial.quantidade);
       });
-      await test.step(`E a Estudante NÃO viu o slide "${slideDeTeste.titulo}" na Página inicial`, async () => {
+      await test.step(`E, como "Estudante", o slide "${slideDeTeste.titulo}" NÃO foi exibido na "Página inicial"`, async () => {
         await config.habilitar.check();
         await config.salvar();
         const { titulos } = await slidesDaEstudante(browser);

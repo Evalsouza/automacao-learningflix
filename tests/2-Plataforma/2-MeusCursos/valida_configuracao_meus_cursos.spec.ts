@@ -35,7 +35,8 @@ test.describe('CASOS DE TESTE 01: configuração do bloco "Meus Cursos"', { tag:
     `MC10 - "Número de cards na página" do bloco é exibido com o padrão ${limitesMeusCursos.cardsPorPaginaPadrao}`,
     { tag: prioridade('MeusCursos', 'MC10') },
     async ({ configuracaoMeusCursos }) => {
-      await test.step('Quando acessei a configuração do bloco "Meus Cursos" em "Plugins → Blocos"', () => configuracaoMeusCursos.acessar());
+      await test.step('Quando acessei, como "Administrador", a configuração do bloco "Meus Cursos" em "Plugins → Blocos"', () =>
+        configuracaoMeusCursos.acessar());
       await test.step(`Então o campo "Número de cards na página" foi exibido com "Padrão: ${limitesMeusCursos.cardsPorPaginaPadrao}"`, async () => {
         await expect(configuracaoMeusCursos.cardsPorPagina).toBeVisible();
         await expect(configuracaoMeusCursos.blocoDoCampo).toContainText(`Padrão: ${limitesMeusCursos.cardsPorPaginaPadrao}`);
@@ -47,14 +48,14 @@ test.describe('CASOS DE TESTE 01: configuração do bloco "Meus Cursos"', { tag:
     `MC11 - "Número de cards na página" abaixo de ${limitesMeusCursos.cardsPorPaginaPadrao} NÃO é salvo`,
     { tag: prioridade('MeusCursos', 'MC11') },
     async ({ configuracaoMeusCursos }) => {
-      await test.step(`Quando informei "${limitesMeusCursos.abaixoDoMinimo}" e cliquei em "Salvar mudanças"`, async () => {
+      await test.step(`Quando, como "Administrador", informei "${limitesMeusCursos.abaixoDoMinimo}" e cliquei em "Salvar mudanças"`, async () => {
         await configuracaoMeusCursos.acessar();
         await configuracaoMeusCursos.definir(limitesMeusCursos.abaixoDoMinimo);
       });
-      await test.step(`Então o valor NÃO foi gravado: a configuração continuou com "${valorInicial}"`, async () => {
-        await expect(configuracaoMeusCursos.page.getByText(textosMeusCursos.gravadas)).toBeHidden();
-        expect(await configuracaoMeusCursos.valorAtual()).toBe(valorInicial);
-      });
+      await test.step(`Então a mensagem "${textosMeusCursos.gravadas}" NÃO foi exibida`, () =>
+        expect(configuracaoMeusCursos.page.getByText(textosMeusCursos.gravadas)).toBeHidden());
+      await test.step(`E a configuração continuou com "${valorInicial}"`, async () =>
+        expect(await configuracaoMeusCursos.valorAtual()).toBe(valorInicial));
     },
   );
 
@@ -62,13 +63,13 @@ test.describe('CASOS DE TESTE 01: configuração do bloco "Meus Cursos"', { tag:
     `MC12 - Com "Número de cards na página" = ${limitesMeusCursos.cardsPorPaginaDeTeste}, o "Ver todos" apresenta ${limitesMeusCursos.cardsPorPaginaDeTeste} cards por página`,
     { tag: prioridade('MeusCursos', 'MC12') },
     async ({ browser, configuracaoMeusCursos }) => {
-      await test.step(`Quando informei "${limitesMeusCursos.cardsPorPaginaDeTeste}" e cliquei em "Salvar mudanças"`, async () => {
+      await test.step(`Quando, como "Administrador", informei "${limitesMeusCursos.cardsPorPaginaDeTeste}" e cliquei em "Salvar mudanças"`, async () => {
         await configuracaoMeusCursos.acessar();
         await configuracaoMeusCursos.definir(limitesMeusCursos.cardsPorPaginaDeTeste);
       });
       await test.step(`Então a mensagem "${textosMeusCursos.gravadas}" foi exibida`, () =>
         expect(configuracaoMeusCursos.page.getByText(textosMeusCursos.gravadas).first()).toBeVisible());
-      await test.step(`E o "Ver todos" da Estudante apresentou ${limitesMeusCursos.cardsPorPaginaDeTeste} cards na página 1`, () =>
+      await test.step(`E, como "Estudante", o "Ver todos" apresentou ${limitesMeusCursos.cardsPorPaginaDeTeste} cards na página 1`, () =>
         comSessao(browser, sessoes.estudante, async (pagina) => {
           const meusCursos = new MeusCursosPage(pagina);
           await meusCursos.acessarHome();
@@ -86,16 +87,16 @@ test.describe('CASOS DE TESTE 01: configuração do bloco "Meus Cursos"', { tag:
     `MC13 - "Número de cards na página" = ${limitesMeusCursos.logoAbaixoDoMinimo}, logo abaixo do mínimo, NÃO é salvo`,
     { tag: prioridade('MeusCursos', 'MC13') },
     async ({ configuracaoMeusCursos }) => {
-      const anterior = await test.step('Dado que li o valor atual de "Número de cards na página"', () =>
+      const anterior = await test.step('Dado que li, como "Administrador", o valor atual de "Número de cards na página"', () =>
         configuracaoMeusCursos.valorAtual());
       await test.step(`Quando informei "${limitesMeusCursos.logoAbaixoDoMinimo}" e cliquei em "Salvar mudanças"`, async () => {
         await configuracaoMeusCursos.acessar();
         await configuracaoMeusCursos.definir(limitesMeusCursos.logoAbaixoDoMinimo);
       });
-      await test.step(`Então o valor NÃO foi gravado: a configuração continuou com "${anterior}"`, async () => {
-        await expect(configuracaoMeusCursos.page.getByText(textosMeusCursos.gravadas)).toBeHidden();
-        expect(await configuracaoMeusCursos.valorAtual()).toBe(anterior);
-      });
+      await test.step(`Então a mensagem "${textosMeusCursos.gravadas}" NÃO foi exibida`, () =>
+        expect(configuracaoMeusCursos.page.getByText(textosMeusCursos.gravadas)).toBeHidden());
+      await test.step(`E a configuração continuou com "${anterior}"`, async () =>
+        expect(await configuracaoMeusCursos.valorAtual()).toBe(anterior));
     },
   );
 
@@ -103,13 +104,13 @@ test.describe('CASOS DE TESTE 01: configuração do bloco "Meus Cursos"', { tag:
     `MC14 - Com "Número de cards na página" = ${limitesMeusCursos.minimo}, o mínimo, o valor é salvo e o "Ver todos" apresenta ${limitesMeusCursos.minimo} cards`,
     { tag: prioridade('MeusCursos', 'MC14') },
     async ({ browser, configuracaoMeusCursos }) => {
-      await test.step(`Quando informei "${limitesMeusCursos.minimo}" e cliquei em "Salvar mudanças"`, async () => {
+      await test.step(`Quando, como "Administrador", informei "${limitesMeusCursos.minimo}" e cliquei em "Salvar mudanças"`, async () => {
         await configuracaoMeusCursos.acessar();
         await configuracaoMeusCursos.definir(limitesMeusCursos.minimo);
       });
       await test.step(`Então a configuração ficou com "${limitesMeusCursos.minimo}"`, async () =>
         expect(await configuracaoMeusCursos.valorAtual()).toBe(String(limitesMeusCursos.minimo)));
-      await test.step(`E o "Ver todos" da Estudante apresentou ${limitesMeusCursos.minimo} cards na página 1`, () =>
+      await test.step(`E, como "Estudante", o "Ver todos" apresentou ${limitesMeusCursos.minimo} cards na página 1`, () =>
         comSessao(browser, sessoes.estudante, async (pagina) => {
           const meusCursos = new MeusCursosPage(pagina);
           await meusCursos.acessarHome();

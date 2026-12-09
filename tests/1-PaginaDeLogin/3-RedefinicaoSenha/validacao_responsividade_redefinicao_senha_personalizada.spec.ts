@@ -25,7 +25,8 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
     test.use({ ...dispositivo, storageState: { cookies: [], origins: [] } });
 
     test(`Redefinição personalizada - ${tipo} ${resolucao}`, { tag: prioridade('RedefinicaoSenha') }, async ({ page, perdeuSenha }) => {
-      await perdeuSenha.acessarPeloLogin();
+      await test.step(`Dado que acessei a página de login, sem login, em ${tipo} ${resolucao}, e cliquei em "Esqueci a senha"`, () =>
+        perdeuSenha.acessarPeloLogin());
 
       await test.step('Então os campos de "Perdeu a senha?" e o botão "Enviar" ficaram dentro da tela', async () => {
         for (const elemento of [perdeuSenha.titulo, perdeuSenha.blocoPrimario, perdeuSenha.blocoSecundario, perdeuSenha.botaoEnviar]) {
@@ -33,15 +34,15 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
           await expect(elemento).toBeInViewport();
         }
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
 
-      await test.step('Quando preenchi dados que não conferem e cliquei em "Enviar"', () =>
+      await test.step('Quando preenchi "CPF" e "Data de Nascimento" com dados que NÃO conferem e cliquei em "Enviar"', () =>
         perdeuSenha.redefinir(usuariosRedefinicao.anyaForger.identificacao, Factories.redefinicao.dataDiferente('')));
       await test.step(`Então a mensagem "${mensagens.dadosIncorretos}" ficou dentro da tela`, async () => {
         await perdeuSenha.mensagemErro.scrollIntoViewIfNeeded();
         await expect(perdeuSenha.mensagemErro).toBeInViewport();
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
     });
   });
 }

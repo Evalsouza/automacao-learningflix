@@ -7,7 +7,9 @@ import { prioridade } from '../../../fixtures/prioridades';
 test.use({ storageState: sessoes.administrador });
 
 test.describe('CENÁRIO 1: Configurações de competências | Perfil Administrador Revvo', { tag: '@dt-skill-link-gestao' }, () => {
-  test.beforeEach(({ configuracaoCompetencias }) => configuracaoCompetencias.acessar());
+  test.beforeEach(({ configuracaoCompetencias }) =>
+    test.step('Dado que acessei, como "Administrador", a página "Configurações de competências"', () => configuracaoCompetencias.acessar()),
+  );
 
   test(
     'C001 - "Configurações de competências" exibe os campos com descrições e valores padrão',

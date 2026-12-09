@@ -61,17 +61,19 @@ ${erro}`);
   });
 
   test.beforeEach(async ({ login }) => {
-    await login.acessar();
-    await login.entrar(usuario);
-    await login.aceitarPoliticaSeExibida();
-    await expect(login.page).not.toHaveURL(/\/login\//);
+    await test.step(`Dado que entrei com o novo usuário "${usuario.identificacao}", criado pela automação sem cursos`, async () => {
+      await login.acessar();
+      await login.entrar(usuario);
+      await login.aceitarPoliticaSeExibida();
+      await expect(login.page).not.toHaveURL(/\/login\//);
+    });
   });
 
   test(
     'MC20 - Sem cursos, o bloco "Meus Cursos" é exibido sem cards e com o botão "Ver todos"',
     { tag: prioridade('MeusCursos', 'MC20') },
     async ({ meusCursos }) => {
-      await test.step(`Quando acessei a "Página inicial" com o novo usuário "${usuario.identificacao}"`, () => meusCursos.acessarHome());
+      await test.step('Quando acessei a "Página inicial"', () => meusCursos.acessarHome());
       await test.step(`Então o bloco "${textosMeusCursos.titulo}" foi exibido com o botão "${textosMeusCursos.verTodos}"`, async () => {
         await expect(meusCursos.tituloDoBloco).toBeVisible();
         await expect(meusCursos.verTodos).toBeVisible();
@@ -87,14 +89,14 @@ ${erro}`);
     `MC21 - Sem cursos, o "Ver todos" apresenta "${textosMeusCursos.semCursos}"`,
     { tag: prioridade('MeusCursos', 'MC21') },
     async ({ page, meusCursos }) => {
-      await test.step('Quando cliquei em "Ver todos" no bloco "Meus Cursos"', async () => {
+      await test.step('Quando acessei a "Página inicial" e cliquei em "Ver todos" no bloco "Meus Cursos"', async () => {
         await meusCursos.acessarHome();
         await meusCursos.verTodos.click();
         await page.waitForURL(/\/blocks\/mycourses\/index\.php/);
         await meusCursos.aguardarCards();
       });
-      await test.step(`Então a página "${textosMeusCursos.titulo}" apresentou "${textosMeusCursos.semCursos}", sem cards`, async () => {
-        await expect(meusCursos.tituloDaPagina).toBeVisible();
+      await test.step(`Então a página "${textosMeusCursos.titulo}" foi exibida`, () => expect(meusCursos.tituloDaPagina).toBeVisible());
+      await test.step(`E a mensagem "${textosMeusCursos.semCursos}" foi exibida, sem cards`, async () => {
         await expect(meusCursos.semCursos).toBeVisible();
         await expect(meusCursos.cardsDaPagina).toHaveCount(0);
       });
@@ -105,12 +107,11 @@ ${erro}`);
     'MC22 - Sem cursos, "Necessário" e "Opcional" do bloco apresentam o estado sem cursos',
     { tag: prioridade('MeusCursos', 'MC22') },
     async ({ meusCursos }) => {
-      await test.step('Dado que acessei a "Página inicial"', () => meusCursos.acessarHome());
-      for (const opcao of obrigatoriedades)
-        await test.step(`Quando selecionei "${opcao}", então nenhum curso foi exibido no lugar`, async () => {
-          await meusCursos.selecionarObrigatoriedade(opcao);
-          await expect(meusCursos.cardsDoBloco).toHaveCount(0);
-        });
+      await test.step('E acessei a "Página inicial"', () => meusCursos.acessarHome());
+      for (const opcao of obrigatoriedades) {
+        await test.step(`Quando selecionei "${opcao}"`, () => meusCursos.selecionarObrigatoriedade(opcao));
+        await test.step('Então nenhum card de curso foi exibido no bloco', () => expect(meusCursos.cardsDoBloco).toHaveCount(0));
+      }
     },
   );
 });

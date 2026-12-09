@@ -13,15 +13,15 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
       `Configurações de competências - ${tipo} ${resolucao}`,
       { tag: prioridade('SkillLink') },
       async ({ page, configuracaoCompetencias }) => {
-        await test.step('Quando acessei "Configurações de competências" com o Administrador Revvo', () =>
+        await test.step(`Dado que acessei, como "Administrador", "Configurações de competências" em ${tipo} ${resolucao}`, () =>
           configuracaoCompetencias.acessar());
-        await test.step('Então os campos e o botão "Salvar mudanças" ficaram visíveis, sem rolagem horizontal', async () => {
+        await test.step('Então os campos e o botão "Salvar mudanças" ficaram visíveis', async () => {
           for (const rotulo of configuracaoSkillLink.campos) await expect(configuracaoCompetencias.campo(rotulo)).toBeVisible();
           await expect(configuracaoCompetencias.campoCreditos).toBeVisible();
           await configuracaoCompetencias.salvarMudancas.scrollIntoViewIfNeeded();
           await expect(configuracaoCompetencias.salvarMudancas).toBeInViewport();
-          expect(await temRolagemHorizontal(page)).toBe(false);
         });
+        await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
       },
     );
   });

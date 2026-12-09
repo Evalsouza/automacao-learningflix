@@ -101,6 +101,24 @@ Desde 16/11, cada condição da página "Condições Validadas" traz o rótulo d
 | Execução | Playwright, 1 worker, sem retry; projeto `setup` faz o login dos perfis e passa a Judy para "Botão flutuante"; projeto `limpeza` volta o tema original da Judy no fim da rodada, mesmo com falhas |
 | Relatório | Resumo por módulo e métricas (`support/reporters/resumo.ts`), HTML com prints, vídeo e trace |
 
+### 7.1 Padrão de escrita dos testes (decisão da QA, 08/12/2026)
+
+Segue a separação do ISTQB (CTFL v4: condição, caso e procedimento de teste; BDD/ATDD com Dado/Quando/Então) e da ISO/IEC/IEEE 29119-3 (pré-condição, entrada e resultado esperado do caso de teste). Objetivo: qualquer pessoa — QA, PO ou desenvolvimento — entende o teste e o relatório sem abrir o código.
+
+| Nível | Onde fica | Como se escreve |
+|---|---|---|
+| Condição de teste (o que testar) | DT/EVT e página "Condições Validadas" | Frase curta e verificável, com o ID |
+| Caso de teste | Título do teste: `<ID> - <resultado esperado>` | Diz o resultado esperado, não a ação ("RP06 - Data de nascimento errada NÃO altera a senha") |
+| Procedimento de teste | `test.step` em sequência | Gherkin em português: **Dado** (pré-condição: perfil, página, configuração), **Quando** (ação ou entrada), **E** (continuação), **Então** (resultado esperado) |
+
+Regras:
+1. Todo teste diz, no primeiro passo, o perfil (ou "sem login") e onde ele está: um **Dado** quando há pré-condição (página aberta, dado lido, configuração conferida — inclusive a que vem do `beforeAll`/`beforeEach`); se o teste só parte da sessão já aberta, o perfil vai no primeiro Quando ("Quando, como "Administrador", alterei…").
+2. Um **Então** por resultado esperado, sempre verificável: diz o que foi exibido, não exibido, a mensagem ou a página. Nada de "corretamente", "validei" ou "funcionou" sozinhos.
+3. Negativas em maiúsculas — **NÃO** — como no DT/EVT.
+4. Termos da tela entre aspas, exatamente como aparecem ("Esqueci a senha", "Acessar").
+5. Passos no passado, na primeira pessoa, como as condições do DT/EVT ("Quando cliquei em "Acessar"", "Então a página inicial foi exibida").
+6. A página "Condições Validadas" do Confluence repete os mesmos passos (Dado/Quando/Então) de cada teste, para o documento e o relatório dizerem a mesma coisa.
+
 Padrões de código: specs não acessam a tela direto (vira método da classe); páginas abertas com `abrir()`, que espera o carregamento; outro perfil no mesmo teste por `comSessao()`; vídeos bloqueados (exceto Carrossel); barra da Judy recolhida automaticamente. Checagens a cada mudança: `tsc`, ESLint, Prettier e `--list`.
 
 ## 8. Ambiente e dados de teste

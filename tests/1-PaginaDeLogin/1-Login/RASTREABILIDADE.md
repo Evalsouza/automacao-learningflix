@@ -22,14 +22,14 @@ O documento não numera os casos; C01 a C14 seguem a ordem em que aparecem.
 
 | Caso | Teste | Arquivo |
 |---|---|---|
-| C01 | C01 - Página de login exibida | valida_login.spec.ts |
+| C01 | C01 - Página de login exibe o título "Acesso", "CPF", "Senha" e "Acessar" | valida_login.spec.ts |
 | C02 | C02 - Login válido redireciona para a página inicial | valida_login.spec.ts |
-| C03 | C03 - Lembrar-me mantém o usuário salvo após Sair | valida_login.spec.ts |
+| C03 | C03 - "Lembrar-me" mantém o usuário salvo após "Sair" | valida_login.spec.ts |
 | C04 | C04 - Tentativa sem usuário e com senha exibe mensagem de erro | valida_login.spec.ts |
 | C05 | C05 - Tentativa com usuário e sem senha exibe mensagem de erro | valida_login.spec.ts |
 | C06 | C06 - Tentativa sem usuário e sem senha exibe mensagem de erro | valida_login.spec.ts |
 | C07 | C07 - Tentativa com usuário não cadastrado e senha inválida exibe mensagem de erro | valida_login.spec.ts |
-| C08 | C08 - Esqueci a senha redireciona para "Perdeu a senha?" | valida_login.spec.ts |
+| C08 | C08 - "Esqueci a senha" redireciona para "Perdeu a senha?" | valida_login.spec.ts |
 | C09 a C14 | Movidos para o módulo RedefinicaoSenha | `tests/RedefinicaoSenha/` |
 
 **Não cobertos pelo documento**
@@ -37,9 +37,9 @@ O documento não numera os casos; C01 a C14 seguem a ordem em que aparecem.
 | Teste | Motivo |
 |---|---|
 | C02.1 - Sair pelo perfil no menu lateral volta para a página de login | Pedido da QA (09/11) |
-| C03.1 - Sem "Lembrar-me", o usuário NÃO fica salvo após Sair | Pedido da QA: o documento só valida o "Lembrar-me" marcado |
-| P01 - Login válido com o papel Cliente | O documento cobre só o Administrador |
-| P01.1 - Sair pelo perfil no menu lateral com o papel Cliente | Pedido da QA (09/11) |
+| C03.1 - Sem "Lembrar-me", o usuário NÃO fica salvo após "Sair" | Pedido da QA: o documento só valida o "Lembrar-me" marcado |
+| P01 - Login válido com o papel Adm Cliente | O documento cobre só o Administrador |
+| P01.1 - Sair pelo perfil no menu lateral com o papel Adm Cliente | Pedido da QA (09/11) |
 | P02 - Login válido com o papel Estudante | O documento cobre só o Administrador |
 | P02.1 - Sair pelo perfil no menu lateral com o papel Estudante | Pedido da QA (09/11) |
 | LG01 - Elementos exibidos conforme as configurações ativas na plataforma | Pedido da QA (09/11): campos da página de login conforme o que está ativo |
@@ -116,3 +116,6 @@ https://epicbrasil.atlassian.net/wiki/spaces/LP1/pages/3493068824/DT+EVT+-+Tela+
 | Celular rotacionado | 863x360 |
 | Tablet | 810x1080 |
 | Monitor | 1920x1080 |
+
+- **Padrão de escrita (08/12/2026, Estratégia 7.1):** passos revistos em Dado/Quando/E/Então — todo teste começa com "Dado que acessei a página de login, sem login"; um Então por resultado esperado; títulos C01, C03, C03.1 e C08 ajustados. IDs sem mudança.
+- **Revisão da QA no Confluence (08/12/2026):** P01/P02 dizem o usuário do login ("com o usuário …") e o papel passa a "Adm Cliente". O LG01 começa pela leitura das configurações ("Dado que li…") e depois "Quando acessei a página de login, sem login"; no Confluence os elementos ficam numa tabela Elemento | Configuração | Exibido quando.

@@ -49,6 +49,7 @@ test.describe('Habilitar e desabilitar o footer', { tag: ['@dt-rodape', '@altera
       ids: ['RD10', 'RD11'],
       opcao: opcoesRodape.usuario,
       quem: 'Estudante',
+      onde: 'como "Estudante", na "Página inicial"',
       sessao: sessoes.estudante,
       url: '/my/',
       links: linksAposLogin,
@@ -57,6 +58,7 @@ test.describe('Habilitar e desabilitar o footer', { tag: ['@dt-rodape', '@altera
       ids: ['RD12', 'RD13'],
       opcao: opcoesRodape.administrador,
       quem: 'Administrador',
+      onde: 'como "Administrador", na "Página inicial"',
       sessao: sessoes.administrador,
       url: '/my/',
       links: linksAposLogin,
@@ -65,26 +67,27 @@ test.describe('Habilitar e desabilitar o footer', { tag: ['@dt-rodape', '@altera
       ids: ['RD14', 'RD15'],
       opcao: opcoesRodape.login,
       quem: 'Visitante da página de login',
+      onde: 'sem login, na página de login',
       sessao: semSessao,
       url: '/login/index.php',
       links: linksDoLogin,
     },
   ];
 
-  for (const { ids, opcao, quem, sessao, url, links } of casos) {
+  for (const { ids, opcao, quem, onde, sessao, url, links } of casos) {
     for (const [i, habilitar] of [true, false].entries()) {
       test(
         `${ids[i]} - Com "${opcao.rotulo}" ${habilitar ? 'habilitada' : 'desabilitada'}, "${quem}" ${habilitar ? 'vê' : 'NÃO vê'} "${links.join('", "')}" no rodapé`,
         { tag: prioridade('Rodape', ids[i]) },
         async ({ browser, tema }) => {
-          await test.step(`Quando ${habilitar ? 'habilitei' : 'desmarquei'} "${opcao.rotulo}" e cliquei em "Salvar mudanças"`, () =>
+          await test.step(`Quando, como "Administrador", ${habilitar ? 'marquei' : 'desmarquei'} "${opcao.rotulo}" e cliquei em "Salvar mudanças"`, () =>
             tema.definir(opcao.chave, habilitar));
-          await test.step(`Então a opção "${opcao.rotulo}" ficou ${habilitar ? 'habilitada' : 'desmarcada'}`, async () => {
+          await test.step(`Então, ao reabrir o Tema, a opção "${opcao.rotulo}" ficou ${habilitar ? 'marcada' : 'desmarcada'}`, async () => {
             await tema.acessar();
             if (habilitar) await expect(tema.opcao(opcao.chave)).toBeChecked();
             else await expect(tema.opcao(opcao.chave)).not.toBeChecked();
           });
-          await test.step(`E no rodapé de "${quem}" as opções "${links.join('", "')}" ${habilitar ? 'foram' : 'NÃO foram'} exibidas`, async () =>
+          await test.step(`E, ${onde}, o rodapé ${habilitar ? 'exibiu' : 'NÃO exibiu'} "${links.join('", "')}"`, async () =>
             expect(await linksVisiveis(browser, sessao, url, links)).toEqual(todos(links, habilitar)));
         },
       );
@@ -95,17 +98,17 @@ test.describe('Habilitar e desabilitar o footer', { tag: ['@dt-rodape', '@altera
     'RD16 - Com as 3 opções habilitadas, cada perfil vê o rodapé conforme a sua permissão',
     { tag: prioridade('Rodape', 'RD16') },
     async ({ browser, tema }) => {
-      await test.step('Quando habilitei as 3 opções de footer e cliquei em "Salvar mudanças"', async () => {
+      await test.step('Quando, como "Administrador", marquei as 3 opções de footer e cliquei em "Salvar mudanças"', async () => {
         await tema.acessar();
         for (const { chave } of Object.values(opcoesRodape)) await tema.opcao(chave).setChecked(true);
         await tema.botaoSalvar.click();
         await tema.mensagemGravada.waitFor();
       });
-      for (const { perfil, sessao, opcao } of perfisDoRodape) {
-        await test.step(`Então "${perfil}" viu "${linksAposLogin.join('" e "')}" no rodapé — opção "${opcoesRodape[opcao].rotulo}"`, async () =>
+      for (const [i, { perfil, sessao, opcao }] of perfisDoRodape.entries()) {
+        await test.step(`${i === 0 ? 'Então' : 'E'}, como "${perfil}", o rodapé da "Página inicial" exibiu "${linksAposLogin.join('" e "')}" (opção "${opcoesRodape[opcao].rotulo}")`, async () =>
           expect(await linksVisiveis(browser, sessao, '/my/', linksAposLogin)).toEqual(todos(linksAposLogin, true)));
       }
-      await test.step(`E a página de login exibiu "${linksDoLogin.join('", "')}" no rodapé`, async () =>
+      await test.step(`E, sem login, o rodapé da página de login exibiu "${linksDoLogin.join('", "')}"`, async () =>
         expect(await linksVisiveis(browser, semSessao, '/login/index.php', linksDoLogin)).toEqual(todos(linksDoLogin, true)));
     },
   );

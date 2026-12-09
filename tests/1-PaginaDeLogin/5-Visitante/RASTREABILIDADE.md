@@ -93,3 +93,5 @@ https://epicbrasil.atlassian.net/wiki/spaces/LP1/pages/3518365704/DT+EVT+-+Acess
 | Celular rotacionado | 863x360 |
 | Tablet | 810x1080 |
 | Monitor | 1920x1080 |
+
+- **Padrão de escrita (08/12/2026, Estratégia 7.1):** passos revistos em Dado/Quando/E/Então nos 4 arquivos — "Dado que entrei como visitante" como pré-condição, perfil dito nos passos do Administrador, "a página … foi exibida" no lugar de "fui redirecionada"/"permaneci", um Então e os demais resultados com E, "NÃO" em maiúsculas. Títulos e IDs sem mudança.

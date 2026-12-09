@@ -35,7 +35,10 @@ test.describe(
       expect(original.creditos, 'Créditos vazios no início: nada a restaurar com segurança').not.toBe('');
     });
 
-    test.beforeEach(({ configuracaoCompetencias }) => configuracaoCompetencias.definir(referencia()));
+    test.beforeEach(({ configuracaoCompetencias }) =>
+      test.step('Dado que, como "Administrador", deixei "Configurações de competências" com todas as opções marcadas e as URLs e os créditos originais', () =>
+        configuracaoCompetencias.definir(referencia())),
+    );
 
     test.afterAll(async ({ browser }) => {
       test.setTimeout(300_000);
@@ -50,10 +53,10 @@ test.describe(
       'C006 - Com "Habilitado" desmarcado, o Skill Link NÃO é disponibilizado mesmo com a geração com IA marcada',
       { tag: prioridade('SkillLink', 'C006') },
       async ({ configuracaoCompetencias, gerarCompetencias }) => {
-        await test.step('Quando desmarquei "Habilitado", mantendo as opções de IA marcadas, e salvei', () =>
+        await test.step('Quando, como "Administrador", desmarquei "Habilitado", mantendo as opções de IA marcadas, e salvei', () =>
           configuracaoCompetencias.definir({ opcoes: { ...tudoMarcado, enabled: false } }));
-        for (const tela of [telaCursos.telas[1], telaCargos.telas[0]])
-          await test.step(`Então a ${tela.nome} NÃO exibiu o botão do Skill Link`, async () =>
+        for (const [i, tela] of [telaCursos.telas[1], telaCargos.telas[0]].entries())
+          await test.step(`${i === 0 ? 'Então' : 'E'} a ${tela.nome} NÃO exibiu o botão do Skill Link`, async () =>
             expect(await gerarCompetencias.abrirTela(tela)).toHaveCount(0));
       },
     );
@@ -63,7 +66,7 @@ test.describe(
       { tag: prioridade('SkillLink', 'C007') },
       async ({ configuracaoCompetencias, gerarCompetencias }) => {
         test.setTimeout(480_000);
-        await test.step('Quando alterei "URL da API Prisma" e "URL da Lizza" para endereços inexistentes e salvei', () =>
+        await test.step('Quando, como "Administrador", alterei "URL da API Prisma" e "URL da Lizza" para endereços inexistentes e salvei', () =>
           configuracaoCompetencias.definir({
             prisma: configuracaoSkillLink.urlInvalidaPrisma,
             lizza: configuracaoSkillLink.urlInvalidaLizza,
@@ -71,12 +74,14 @@ test.describe(
         for (const [nome, url] of [
           ['curso 315', configuracaoSkillLink.cursoC007],
           ['atividade 3037', configuracaoSkillLink.atividadeC007],
-        ] as const)
-          await test.step(`E cliquei em "Gerar competências com Skill Link" no ${nome}, então a mensagem de erro foi exibida`, async () => {
+        ] as const) {
+          await test.step(`E cliquei em "Gerar competências com Skill Link" no ${nome}`, async () => {
             const botao = await gerarCompetencias.abrirTela({ url });
             await botao.first().click();
-            await expect(gerarCompetencias.mensagemDeErro).toBeVisible({ timeout: 120_000 });
           });
+          await test.step('Então a mensagem de erro foi exibida', () =>
+            expect(gerarCompetencias.mensagemDeErro).toBeVisible({ timeout: 120_000 }));
+        }
       },
     );
 
@@ -84,7 +89,7 @@ test.describe(
       'C008 - Com "Habilitado" marcado e a geração com IA desmarcada, o Skill Link continua disponível sem o botão de gerar',
       { tag: prioridade('SkillLink', 'C008') },
       async ({ configuracaoCompetencias, gerarCompetencias }) => {
-        await test.step('Quando desmarquei as 5 opções de geração com IA, mantendo "Habilitado", e salvei', () =>
+        await test.step('Quando, como "Administrador", desmarquei as 5 opções de geração com IA, mantendo "Habilitado", e salvei', () =>
           configuracaoCompetencias.definir({ opcoes: { ...tudoMarcado, ...iaDesmarcada } }));
         await test.step('Então a edição do curso 283 exibiu a seção "Skill Link" sem o botão de gerar', async () => {
           const botao = await gerarCompetencias.abrirTela({ url: configuracaoSkillLink.cursoC008 });
@@ -99,10 +104,10 @@ test.describe(
         `${desmarcada} - Com "Habilitar geração de competências com IA para ${rotulo}" desmarcada, o botão NÃO é exibido`,
         { tag: prioridade('SkillLink', desmarcada) },
         async ({ configuracaoCompetencias, gerarCompetencias }) => {
-          await test.step(`Quando desmarquei a geração com IA para ${rotulo} e salvei`, () =>
+          await test.step(`Quando, como "Administrador", desmarquei a geração com IA para ${rotulo} e salvei`, () =>
             configuracaoCompetencias.definir({ opcoes: { ...tudoMarcado, [opcao]: false } }));
-          for (const tela of telas)
-            await test.step(`Então a ${tela.nome} NÃO exibiu o botão de gerar competências com IA`, async () =>
+          for (const [i, tela] of telas.entries())
+            await test.step(`${i === 0 ? 'Então' : 'E'} a ${tela.nome} NÃO exibiu o botão de gerar competências com IA`, async () =>
               expect(await gerarCompetencias.abrirTela(tela)).toHaveCount(0));
         },
       );
@@ -112,8 +117,8 @@ test.describe(
         { tag: prioridade('SkillLink', marcada) },
         async ({ gerarCompetencias }) => {
           // O beforeEach já deixou a opção marcada
-          for (const tela of telas)
-            await test.step(`Então a ${tela.nome} exibiu o botão de gerar competências com IA`, async () =>
+          for (const [i, tela] of telas.entries())
+            await test.step(`${i === 0 ? 'Então' : 'E'} a ${tela.nome} exibiu o botão de gerar competências com IA`, async () =>
               expect((await gerarCompetencias.abrirTela(tela)).first()).toBeVisible());
         },
       );
@@ -124,13 +129,14 @@ test.describe(
         `${id} - "Créditos iniciais" ${tipo} ("${valor}") NÃO é salvo`,
         { tag: prioridade('SkillLink', id) },
         async ({ configuracaoCompetencias }) => {
-          await test.step(`Quando informei "${valor}" em "Créditos iniciais" e cliquei em "Salvar mudanças"`, () =>
+          await test.step(`Quando, como "Administrador", informei "${valor}" em "Créditos iniciais" e cliquei em "Salvar mudanças"`, () =>
             configuracaoCompetencias.tentarSalvarCreditos(valor));
-          await test.step('Então a mensagem de bloqueio foi exibida e o valor NÃO foi gravado', async () => {
+          await test.step('Então a mensagem de bloqueio foi exibida', async () => {
             await expect(configuracaoCompetencias.avisoGravado).toBeHidden();
             await expect(configuracaoCompetencias.erroCreditos).toBeVisible();
-            expect((await configuracaoCompetencias.lerEstado()).creditos).toBe(original.creditos);
           });
+          await test.step('E o valor NÃO foi gravado', async () =>
+            expect((await configuracaoCompetencias.lerEstado()).creditos).toBe(original.creditos));
         },
       );
     }
@@ -139,12 +145,11 @@ test.describe(
       'C020.4 - "Créditos iniciais" vazio é salvo como "0", sem bloqueio',
       { tag: prioridade('SkillLink', 'C020.4') },
       async ({ configuracaoCompetencias }) => {
-        await test.step('Quando deixei "Créditos iniciais" vazio e cliquei em "Salvar mudanças"', () =>
+        await test.step('Quando, como "Administrador", deixei "Créditos iniciais" vazio e cliquei em "Salvar mudanças"', () =>
           configuracaoCompetencias.tentarSalvarCreditos(''));
-        await test.step(`Então "${configuracaoSkillLink.gravadas}" foi exibida, sem mensagem de bloqueio`, async () => {
-          await expect(configuracaoCompetencias.avisoGravado).toBeVisible();
-          await expect(configuracaoCompetencias.erroCreditos).toBeHidden();
-        });
+        await test.step(`Então a mensagem "${configuracaoSkillLink.gravadas}" foi exibida`, () =>
+          expect(configuracaoCompetencias.avisoGravado).toBeVisible());
+        await test.step('E a mensagem de bloqueio NÃO foi exibida', () => expect(configuracaoCompetencias.erroCreditos).toBeHidden());
         await test.step(`E o campo ficou com "${configuracaoSkillLink.creditosZero}"`, async () =>
           expect((await configuracaoCompetencias.lerEstado()).creditos).toBe(configuracaoSkillLink.creditosZero));
       },
@@ -154,12 +159,11 @@ test.describe(
       `C021 - "Créditos iniciais" com "${configuracaoSkillLink.creditosZero}" é salvo sem mensagem de bloqueio`,
       { tag: prioridade('SkillLink', 'C021') },
       async ({ configuracaoCompetencias }) => {
-        await test.step(`Quando informei "${configuracaoSkillLink.creditosZero}" e cliquei em "Salvar mudanças"`, () =>
+        await test.step(`Quando, como "Administrador", informei "${configuracaoSkillLink.creditosZero}" e cliquei em "Salvar mudanças"`, () =>
           configuracaoCompetencias.tentarSalvarCreditos(configuracaoSkillLink.creditosZero));
-        await test.step(`Então "${configuracaoSkillLink.gravadas}" foi exibida, sem mensagem de bloqueio`, async () => {
-          await expect(configuracaoCompetencias.avisoGravado).toBeVisible();
-          await expect(configuracaoCompetencias.erroCreditos).toBeHidden();
-        });
+        await test.step(`Então a mensagem "${configuracaoSkillLink.gravadas}" foi exibida`, () =>
+          expect(configuracaoCompetencias.avisoGravado).toBeVisible());
+        await test.step('E a mensagem de bloqueio NÃO foi exibida', () => expect(configuracaoCompetencias.erroCreditos).toBeHidden());
       },
     );
 
@@ -167,11 +171,11 @@ test.describe(
       'C022 - Com todas as opções habilitadas e o valor padrão, as configurações continuam após salvar e recarregar',
       { tag: prioridade('SkillLink', 'C022') },
       async ({ configuracaoCompetencias }) => {
-        await test.step('Dado que desmarquei as opções de IA, para haver o que salvar', () =>
+        await test.step('Dado que, como "Administrador", desmarquei as opções de IA, para haver o que salvar', () =>
           configuracaoCompetencias.definir({ opcoes: { ...tudoMarcado, ...iaDesmarcada } }));
         await test.step(`Quando habilitei todas as opções, voltei os créditos para "${configuracaoSkillLink.creditosPadrao}" e salvei`, () =>
           configuracaoCompetencias.definir({ opcoes: tudoMarcado, creditos: configuracaoSkillLink.creditosPadrao }));
-        await test.step('Então, ao recarregar a página, todas as configurações foram exibidas como salvas', async () => {
+        await test.step('Então, depois de recarregar a página, todas as configurações foram exibidas como salvas', async () => {
           const estado = await configuracaoCompetencias.lerEstado();
           expect(estado.opcoes).toEqual(tudoMarcado);
           expect(estado.creditos).toBe(configuracaoSkillLink.creditosPadrao);

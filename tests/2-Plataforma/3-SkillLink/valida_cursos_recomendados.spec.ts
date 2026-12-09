@@ -16,7 +16,7 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
     `C054 - Com o cargo "${recomendados.cargo}", a "Página inicial" exibe o bloco "Cursos recomendados para o seu cargo"`,
     { tag: prioridade('SkillLink', 'C054') },
     async ({ cursosRecomendados }) => {
-      await test.step(`Dado que a usuária tem o cargo "${recomendados.cargo}"`, async () => {
+      await test.step(`Dado que, como "Estudante", o perfil exibiu o cargo "${recomendados.cargo}"`, async () => {
         await cursosRecomendados.acessarPerfil();
         await expect(cursosRecomendados.cargoNoPerfil(recomendados.cargo)).toBeVisible();
       });
@@ -32,11 +32,11 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
     'C056 - "Ver todos" do bloco redireciona à página "Cursos recomendados para o seu cargo"',
     { tag: prioridade('SkillLink', 'C056') },
     async ({ page, cursosRecomendados }) => {
-      await test.step('Quando cliquei em "Ver todos" no bloco', async () => {
+      await test.step('Quando acessei, como "Estudante", a "Página inicial" e cliquei em "Ver todos" no bloco', async () => {
         await cursosRecomendados.acessarHome();
         await cursosRecomendados.verTodos.click();
       });
-      await test.step('Então fui redirecionada à página "Cursos recomendados para o seu cargo"', async () => {
+      await test.step('Então a página "Cursos recomendados para o seu cargo" foi exibida', async () => {
         await expect(page).toHaveURL(new RegExp(caminhosSkillLink.recomendados));
         await expect(cursosRecomendados.tituloDaPagina).toBeVisible();
       });
@@ -47,7 +47,7 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
     'C058 - Os cursos do bloco também são exibidos na página "Cursos recomendados para o seu cargo"',
     { tag: prioridade('SkillLink', 'C058') },
     async ({ cursosRecomendados }) => {
-      const doBloco = await test.step('Dado que li os cursos do bloco', async () => {
+      const doBloco = await test.step('Dado que li, como "Estudante", os cursos do bloco', async () => {
         await cursosRecomendados.acessarHome();
         return cursosRecomendados.idsDoBloco();
       });
@@ -60,7 +60,10 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
   );
 
   test.describe('Página "Cursos recomendados para o seu cargo"', () => {
-    test.beforeEach(({ cursosRecomendados }) => cursosRecomendados.acessarPagina());
+    test.beforeEach(({ cursosRecomendados }) =>
+      test.step('Dado que acessei, como "Estudante", a página "Cursos recomendados para o seu cargo"', () =>
+        cursosRecomendados.acessarPagina()),
+    );
 
     test(
       'C059 - Os filtros "Cursos", "Modalidades", "Obrigatoriedade", "Ordenar por" e "Buscar" são exibidos',
@@ -105,7 +108,7 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
         `${id} - O filtro "Obrigatoriedade" ("${opcao}") exibe só os cursos "${opcao}"`,
         { tag: prioridade('SkillLink', id) },
         async ({ cursosRecomendados }) => {
-          const todos = await test.step('Dado que li os cursos com "Obrigatoriedade" em "Todos"', () => cursosRecomendados.idsDaPagina());
+          const todos = await test.step('E li os cursos com "Obrigatoriedade" em "Todos"', () => cursosRecomendados.idsDaPagina());
           const ids = await test.step(`Quando selecionei "${opcao}" em "Obrigatoriedade"`, () =>
             cursosRecomendados.filtrarObrigatoriedade(opcao));
           await test.step(`Então só cursos "${opcao}", entre os de "Todos", foram exibidos`, async () => {
@@ -121,19 +124,19 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
     `C063 - O curso "Qa1" (${recomendados.cursoSemCompetencia}), com "Autoinscrição" e sem competência em comum, NÃO é exibido`,
     { tag: prioridade('SkillLink', 'C063') },
     async ({ browser, cursosRecomendados }) => {
-      await test.step(`Dado que o curso ${recomendados.cursoSemCompetencia} tem "Autoinscrição" ativa e nenhuma competência do cargo`, () =>
+      await test.step(`Dado que, como "Administrador", conferi que o curso ${recomendados.cursoSemCompetencia} tinha "Autoinscrição" ativa e nenhuma competência do cargo`, () =>
         comSessao(browser, sessoes.administrador, async (pagina) => {
           const admin = new CompetenciasSkillLinkPage(pagina);
           const doCargo = await admin.competenciasDoCargo(recomendados.cargoId);
           expect(emComum(await admin.competenciasDoCurso(recomendados.cursoSemCompetencia), doCargo)).toEqual([]);
           expect(await admin.autoinscricaoAtiva(recomendados.cursoSemCompetencia)).toBe(true);
         }));
-      await test.step('Então o curso NÃO foi exibido no bloco nem na página de recomendados', async () => {
-        await cursosRecomendados.acessarHome();
-        expect(await cursosRecomendados.idsDoBloco()).not.toContain(recomendados.cursoSemCompetencia);
-        await cursosRecomendados.acessarPagina();
-        expect(await cursosRecomendados.idsDaPagina()).not.toContain(recomendados.cursoSemCompetencia);
-      });
+      await test.step('Quando acessei, como "Estudante", a "Página inicial"', () => cursosRecomendados.acessarHome());
+      await test.step('Então o curso NÃO foi exibido no bloco', async () =>
+        expect(await cursosRecomendados.idsDoBloco()).not.toContain(recomendados.cursoSemCompetencia));
+      await test.step('Quando acessei a página "Cursos recomendados para o seu cargo"', () => cursosRecomendados.acessarPagina());
+      await test.step('Então o curso NÃO foi exibido na página', async () =>
+        expect(await cursosRecomendados.idsDaPagina()).not.toContain(recomendados.cursoSemCompetencia));
     },
   );
 
@@ -141,16 +144,16 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
     `C064 - O curso oculto (${recomendados.cursoOculto}), com competência em comum, NÃO é exibido`,
     { tag: prioridade('SkillLink', 'C064') },
     async ({ browser, cursosRecomendados }) => {
-      await test.step(`Dado que o curso ${recomendados.cursoOculto} está com a visibilidade "Ocultar"`, () =>
+      await test.step(`Dado que, como "Administrador", conferi que o curso ${recomendados.cursoOculto} estava com a visibilidade "Ocultar"`, () =>
         comSessao(browser, sessoes.administrador, async (pagina) =>
           expect(await new CompetenciasSkillLinkPage(pagina).visibilidadeDoCurso(recomendados.cursoOculto)).toBe('Ocultar'),
         ));
-      await test.step('Então o curso NÃO foi exibido no bloco nem na página de recomendados', async () => {
-        await cursosRecomendados.acessarHome();
-        expect(await cursosRecomendados.idsDoBloco()).not.toContain(recomendados.cursoOculto);
-        await cursosRecomendados.acessarPagina();
-        expect(await cursosRecomendados.idsDaPagina()).not.toContain(recomendados.cursoOculto);
-      });
+      await test.step('Quando acessei, como "Estudante", a "Página inicial"', () => cursosRecomendados.acessarHome());
+      await test.step('Então o curso NÃO foi exibido no bloco', async () =>
+        expect(await cursosRecomendados.idsDoBloco()).not.toContain(recomendados.cursoOculto));
+      await test.step('Quando acessei a página "Cursos recomendados para o seu cargo"', () => cursosRecomendados.acessarPagina());
+      await test.step('Então o curso NÃO foi exibido na página', async () =>
+        expect(await cursosRecomendados.idsDaPagina()).not.toContain(recomendados.cursoOculto));
     },
   );
 
@@ -158,11 +161,10 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
     'C068 - As funcionalidades do Skill Link (gerar competências em cargo, curso e atividades) NÃO são disponibilizadas',
     { tag: prioridade('SkillLink', 'C068') },
     async ({ cursosRecomendados }) => {
-      for (const tela of recomendados.telasSemPermissao)
-        await test.step(`Quando acessei ${tela}, então o acesso foi negado`, async () => {
-          await cursosRecomendados.acessarTela(tela);
-          await expect(cursosRecomendados.semPermissao).toBeVisible();
-        });
+      for (const tela of recomendados.telasSemPermissao) {
+        await test.step(`Quando acessei, como "Estudante", ${tela}`, () => cursosRecomendados.acessarTela(tela));
+        await test.step('Então o acesso foi negado', () => expect(cursosRecomendados.semPermissao).toBeVisible());
+      }
     },
   );
 
@@ -170,9 +172,9 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
     'C069 - Os cursos em que estou inscrita, exibidos em "Meus cursos", são exibidos no bloco de recomendados',
     { tag: prioridade('SkillLink', 'C069') },
     async ({ meusCursos, cursosRecomendados }) => {
-      const inscrita = await test.step('Dado que li os cursos de "Meus cursos"', () => meusCursos.todosOsIds());
+      const inscrita = await test.step('Dado que li, como "Estudante", os cursos de "Meus cursos"', () => meusCursos.todosOsIds());
       await test.step('Quando acessei a "Página inicial"', () => cursosRecomendados.acessarHome());
-      await test.step('Então cursos em que estou inscrita foram exibidos no bloco de recomendados', async () =>
+      await test.step('Então cursos em que a "Estudante" está inscrita foram exibidos no bloco de recomendados', async () =>
         expect((await cursosRecomendados.idsDoBloco()).filter((id) => inscrita.includes(id)).length).toBeGreaterThan(0));
     },
   );
@@ -189,7 +191,7 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária sem c
     { tag: prioridade('SkillLink', 'C074') },
     async ({ page, login, cursosRecomendados }) => {
       test.fixme(!semCargo.identificacao || !semCargo.senha, 'Massa de teste ausente: defina SEM_CARGO_USUARIO e SEM_CARGO_SENHA no .env');
-      await test.step(`Quando acessei com a usuária "${semCargo.nome}"`, async () => {
+      await test.step(`Quando entrei com a usuária "${semCargo.nome}", sem cargo`, async () => {
         await login.acessar();
         await login.entrar(semCargo);
         await page.waitForURL(/\/my\//);
@@ -215,7 +217,7 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Competências 
       `${id} - Todos os cursos recomendados (${onde}) têm competência em comum com o cargo, na "Hierarquia"`,
       { tag: prioridade('SkillLink', id) },
       async ({ browser, competencias }) => {
-        const cursos = await test.step(`Dado que li os cursos recomendados (${onde}) com a Eva Souza`, () =>
+        const cursos = await test.step(`Dado que li, como "Estudante", os cursos recomendados (${onde})`, () =>
           comSessao(browser, sessoes.estudante, async (pagina) => {
             const usuaria = new CursosRecomendadosPage(pagina);
             if (onde === 'bloco') {
@@ -225,10 +227,11 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Competências 
             await usuaria.acessarPagina();
             return usuaria.idsDaPagina();
           }));
-        const doCargo = await test.step(`E as competências do cargo "${recomendados.cargo}" na "Hierarquia"`, () =>
-          competencias.competenciasDoCargo(recomendados.cargoId));
-        for (const curso of cursos)
-          await test.step(`Então o curso ${curso} tem ao menos uma competência do cargo`, async () =>
+        const doCargo =
+          await test.step(`E li, como "Administrador", as competências do cargo "${recomendados.cargo}" na "Hierarquia"`, () =>
+            competencias.competenciasDoCargo(recomendados.cargoId));
+        for (const [i, curso] of cursos.entries())
+          await test.step(`${i === 0 ? 'Então' : 'E'} o curso ${curso} tinha ao menos uma competência do cargo`, async () =>
             expect(emComum(await competencias.competenciasDoCurso(curso), doCargo), `curso ${curso}`).not.toEqual([]));
       },
     );

@@ -10,13 +10,13 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
     test.use({ ...dispositivo, storageState: sessoes.estudante });
 
     test(`Minha página - ${tipo} ${resolucao}`, { tag: prioridade('MinhaPagina') }, async ({ page, perfilUsuario }) => {
-      await test.step('Quando acessei a "Minha Página" com a Estudante', () => perfilUsuario.acessar());
-      await test.step('Então as abas e os "Dados Pessoais" ficaram visíveis, sem rolagem horizontal', async () => {
+      await test.step(`Dado que acessei, como "Estudante", a "Minha Página" em ${tipo} ${resolucao}`, () => perfilUsuario.acessar());
+      await test.step('Então as abas e os "Dados Pessoais" ficaram visíveis', async () => {
         for (const aba of minhaPagina.abas) await expect(perfilUsuario.aba(aba), aba).toBeAttached();
         await perfilUsuario.rotulo('Dados Pessoais').scrollIntoViewIfNeeded();
         await expect(perfilUsuario.rotulo('Dados Pessoais')).toBeInViewport();
-        expect(await temRolagemHorizontal(page)).toBe(false);
       });
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
       await test.step('E o "Modificar perfil" ficou dentro da tela', async () => {
         await perfilUsuario.modificarPerfil.scrollIntoViewIfNeeded();
         await expect(perfilUsuario.modificarPerfil).toBeInViewport();

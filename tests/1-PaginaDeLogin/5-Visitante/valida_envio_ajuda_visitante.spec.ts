@@ -18,9 +18,12 @@ test.describe(
       'V20 - Envio da "Ajuda" pelo visitante exibe "Enviado com sucesso"',
       { tag: prioridade('Visitante', 'V20') },
       async ({ visitante, ajuda }) => {
-        await visitante.entrarComoVisitante();
-        await test.step('Quando preenchi os campos da "Ajuda" — "Nome" e "Matrícula" já vêm preenchidos para o visitante', async () => {
+        await test.step('Dado que entrei como visitante e acessei a página "Ajuda"', async () => {
+          await visitante.entrarComoVisitante();
           await ajuda.acessar();
+        });
+        // "Nome" e "Matrícula" já vêm preenchidos para o visitante (conferido no V16)
+        await test.step(`Quando selecionei um curso, o assunto "${assuntoAjuda}" e digitei uma mensagem`, async () => {
           await ajuda.selectCurso.selectOption({ index: 1 });
           await ajuda.selectAssunto.selectOption({ label: assuntoAjuda });
           await ajuda.digitarMensagem('Teste automatizado do envio da Ajuda pelo visitante');

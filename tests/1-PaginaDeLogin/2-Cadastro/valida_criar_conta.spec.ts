@@ -30,7 +30,9 @@ const paginaDeLogin = /\/login\/index\.php/;
 test.describe('Verificação de idade e localização', { tag: '@dt-criar-conta' }, () => {
   test.use({ storageState: semSessao });
 
-  test.beforeEach(({ criarConta }) => criarConta.acessarPeloLogin());
+  test.beforeEach(({ criarConta }) =>
+    test.step('Dado que acessei a página de login, sem login, e cliquei em "Criar uma conta"', () => criarConta.acessarPeloLogin()),
+  );
 
   test(
     'C002 - "Criar uma conta" exibe a página "Verificação de idade e localização"',
@@ -63,13 +65,11 @@ test.describe('Verificação de idade e localização', { tag: '@dt-criar-conta'
         await test.step(`Quando informei a idade ${idade} anos e o país e cliquei em "Continuar"`, () =>
           criarConta.verificarIdadeELocalizacao(idade, pais));
         if (bloqueado)
-          await test.step(`Então fui redirecionada para a página "${menorDigital.titulo}" com a mensagem "${menorDigital.mensagem}"`, async () => {
+          await test.step(`Então a página "${menorDigital.titulo}" foi exibida com a mensagem "${menorDigital.mensagem}"`, async () => {
             await expect(page).toHaveTitle(menorDigital.titulo);
             await expect(criarConta.mensagemMenorDigital).toBeVisible();
           });
-        else
-          await test.step(`Então fui redirecionada para a página "${paginas.novaConta}"`, () =>
-            expect(criarConta.tituloNovaConta).toBeVisible());
+        else await test.step(`Então a página "${paginas.novaConta}" foi exibida`, () => expect(criarConta.tituloNovaConta).toBeVisible());
       },
     );
   }
@@ -83,7 +83,7 @@ test.describe('Verificação de idade e localização', { tag: '@dt-criar-conta'
         await criarConta.verificarIdadeELocalizacao(idade, pais);
         await expect(criarConta.mensagemMenorDigital).toBeVisible();
       });
-      await test.step('E voltei para a página de login e cliquei de novo em "Criar uma conta"', () => criarConta.clicarCriarContaNoLogin());
+      await test.step('E acessei a página de login e cliquei de novo em "Criar uma conta"', () => criarConta.clicarCriarContaNoLogin());
       await test.step(`Então a página "${menorDigital.titulo}" foi exibida de novo, sem a "${paginas.verificacao}"`, async () => {
         await expect(page).toHaveTitle(menorDigital.titulo);
         await expect(criarConta.mensagemMenorDigital).toBeVisible();
@@ -93,9 +93,9 @@ test.describe('Verificação de idade e localização', { tag: '@dt-criar-conta'
   );
 
   test('C003 - "Continuar" redireciona para a página "Nova conta"', { tag: prioridade('Cadastro', 'C003') }, async ({ criarConta }) => {
-    await test.step('Quando preenchi idade e país e cliquei em "Continuar"', () =>
+    await test.step('Quando informei uma idade adulta e o país e cliquei em "Continuar"', () =>
       criarConta.verificarIdadeELocalizacao(Factories.cadastro.idadeAdulta(), pais));
-    await test.step(`Então fui redirecionada para a página "${paginas.novaConta}"`, () => expect(criarConta.tituloNovaConta).toBeVisible());
+    await test.step(`Então a página "${paginas.novaConta}" foi exibida`, () => expect(criarConta.tituloNovaConta).toBeVisible());
   });
 
   for (const { id, pais: paisInformado } of paisesDaVerificacao) {
@@ -105,8 +105,7 @@ test.describe('Verificação de idade e localização', { tag: '@dt-criar-conta'
       async ({ criarConta }) => {
         await test.step(`Quando informei uma idade adulta e o país "${paisInformado}" e cliquei em "Continuar"`, () =>
           criarConta.verificarIdadeELocalizacao(Factories.cadastro.idadeAdulta(), paisInformado));
-        await test.step(`Então fui redirecionada para a página "${paginas.novaConta}"`, () =>
-          expect(criarConta.tituloNovaConta).toBeVisible());
+        await test.step(`Então a página "${paginas.novaConta}" foi exibida`, () => expect(criarConta.tituloNovaConta).toBeVisible());
       },
     );
   }
@@ -116,7 +115,7 @@ test.describe('Verificação de idade e localização', { tag: '@dt-criar-conta'
     { tag: prioridade('Cadastro', 'CAN01') },
     async ({ page, criarConta }) => {
       await test.step('Quando cliquei em "Cancelar"', () => criarConta.botaoCancelar.click());
-      await test.step('Então voltei para a página de login', () => expect(page).toHaveURL(paginaDeLogin));
+      await test.step('Então a página de login foi exibida', () => expect(page).toHaveURL(paginaDeLogin));
     },
   );
 
@@ -129,7 +128,7 @@ test.describe('Verificação de idade e localização', { tag: '@dt-criar-conta'
         await criarConta.campoPaisVerificacao.selectOption({ label: pais });
       });
       await test.step('E cliquei em "Cancelar"', () => criarConta.botaoCancelar.click());
-      await test.step('Então voltei para a página de login', () => expect(page).toHaveURL(paginaDeLogin));
+      await test.step('Então a página de login foi exibida', () => expect(page).toHaveURL(paginaDeLogin));
     },
   );
 });
@@ -137,7 +136,9 @@ test.describe('Verificação de idade e localização', { tag: '@dt-criar-conta'
 test.describe('Nova conta', { tag: '@dt-criar-conta' }, () => {
   test.use({ storageState: semSessao });
 
-  test.beforeEach(({ criarConta }) => criarConta.acessarPeloLogin());
+  test.beforeEach(({ criarConta }) =>
+    test.step('Dado que acessei a página de login, sem login, e cliquei em "Criar uma conta"', () => criarConta.acessarPeloLogin()),
+  );
 
   for (const { id, campo, bloco, mensagem } of obrigatoriosNovaConta) {
     test(`${id} - "${campo}" é obrigatório na "Nova conta"`, { tag: prioridade('Cadastro', id) }, async ({ criarConta }) => {
@@ -190,7 +191,7 @@ test.describe('Nova conta', { tag: '@dt-criar-conta' }, () => {
         expect(await criarConta.cargosDisponiveis()).toContain(cargos.analistaDeQualidade));
       await test.step(`Quando selecionei o cargo "${cargos.analistaDeQualidade}"`, () =>
         criarConta.selecionarCargo(cargos.analistaDeQualidade));
-      await test.step('Então o cargo ficou selecionado', () =>
+      await test.step(`Então o cargo "${cargos.analistaDeQualidade}" ficou selecionado no campo "Cargo"`, () =>
         expect(criarConta.selectCargo.locator('option:checked')).toHaveText(cargos.analistaDeQualidade));
     },
   );
@@ -203,7 +204,7 @@ test.describe('Nova conta', { tag: '@dt-criar-conta' }, () => {
         await criarConta.verificarIdadeELocalizacao(Factories.cadastro.idadeAdulta(), pais);
         await criarConta.botaoCancelar.click();
       });
-      await test.step('Então voltei para a página de login', () => expect(page).toHaveURL(paginaDeLogin));
+      await test.step('Então a página de login foi exibida', () => expect(page).toHaveURL(paginaDeLogin));
     },
   );
 
@@ -217,7 +218,7 @@ test.describe('Nova conta', { tag: '@dt-criar-conta' }, () => {
         await expect(page).toHaveURL(paginaDeLogin);
       });
       await test.step('E cliquei de novo em "Criar uma conta"', () => criarConta.clicarCriarContaNoLogin());
-      await test.step(`Então fui direto para a página "${paginas.novaConta}", sem a "${paginas.verificacao}"`, async () => {
+      await test.step(`Então a página "${paginas.novaConta}" foi exibida direto, sem a "${paginas.verificacao}"`, async () => {
         await expect(criarConta.tituloNovaConta).toBeVisible();
         await expect(criarConta.tituloVerificacao).toBeHidden();
       });
@@ -249,7 +250,7 @@ test.describe('Campos exibidos conforme a configuração', { tag: '@dt-criar-con
 
       await test.step(`Quando segui para a página "${paginas.novaConta}"`, () =>
         criarConta.avancarParaNovaConta(Factories.cadastro.idadeAdulta(), pais, { comVerificacao: verificacaoAtiva }));
-      await test.step('Então os campos padrão foram exibidos', async () => {
+      await test.step('Então os campos padrão foram exibidos na "Nova conta"', async () => {
         for (const { campo, bloco } of camposPadraoNovaConta) await expect.soft(page.locator(`#${bloco}`), campo).toBeVisible();
       });
 
@@ -282,13 +283,11 @@ test.describe('CENÁRIO 1: Cadastro de usuário com Cargo "Comum"', { tag: '@dt-
       'C001 - Campo "Cargo" ativo para exibição no formulário de cadastro',
       { tag: prioridade('Cadastro', 'C001') },
       async ({ camposPerfil }) => {
-        await test.step('Quando acessei "Campos de perfil do usuário" e editei o campo "Cargo" em "Dados Profissionais"', async () => {
-          await camposPerfil.acessar();
-          await camposPerfil.editarCampo('Cargo');
-        });
-        await test.step('Então "Mostrar na página de cadastro?" estava ativo', () =>
+        await test.step('Dado que acessei, como "Administrador", "Campos de perfil do usuário"', () => camposPerfil.acessar());
+        await test.step('Quando editei o campo "Cargo" em "Dados Profissionais"', () => camposPerfil.editarCampo('Cargo'));
+        await test.step('Então "Mostrar na página de cadastro?" estava "Sim"', () =>
           expect(camposPerfil.mostrarNaPaginaDeCadastro.locator('option:checked')).toHaveText('Sim'));
-        await test.step('E fechei sem salvar', () => camposPerfil.botaoCancelar.click());
+        await test.step('E cliquei em "Cancelar", sem salvar', () => camposPerfil.botaoCancelar.click());
       },
     );
 
@@ -298,12 +297,12 @@ test.describe('CENÁRIO 1: Cadastro de usuário com Cargo "Comum"', { tag: '@dt-
       async ({ browser, hierarquia }) => {
         let gestores: string[] = [];
         let disponiveis: string[] = [];
-        await test.step('Quando consultei os cargos com "Cargo Gestor" no "Gerenciador de Hierarquia"', async () => {
+        await test.step('Dado que consultei, como "Administrador", os cargos com "Cargo Gestor" = "Sim" no "Gerenciador de Hierarquia"', async () => {
           await hierarquia.acessarCargos();
           gestores = await hierarquia.cargosGestores();
           expect(gestores.length, 'o Gerenciador de Hierarquia deve ter cargos de gestão').toBeGreaterThan(0);
         });
-        await test.step('E acessei a página "Nova conta" sem login', () =>
+        await test.step('Quando acessei, sem login, a página "Nova conta"', () =>
           comSessao(browser, semSessao, async (pagina) => {
             const criarConta = new CriarContaPage(pagina);
             await criarConta.acessarPeloLogin();
@@ -323,13 +322,13 @@ test.describe('CENÁRIO 1: Cadastro de usuário com Cargo "Comum"', { tag: '@dt-
       'CAN03 - "Cancelar" na edição do campo "Cargo" fecha sem alterar a configuração',
       { tag: prioridade('Cadastro', 'CAN03') },
       async ({ camposPerfil }) => {
+        await test.step('Dado que acessei, como "Administrador", "Campos de perfil do usuário"', () => camposPerfil.acessar());
         await test.step('Quando editei o campo "Cargo" e cliquei em "Cancelar"', async () => {
-          await camposPerfil.acessar();
           await camposPerfil.editarCampo('Cargo');
           await camposPerfil.botaoCancelar.click();
         });
         await test.step('Então a janela foi fechada', () => expect(camposPerfil.modal).toBeHidden());
-        await test.step('E "Mostrar na página de cadastro?" continuou ativo', async () => {
+        await test.step('E, ao reabrir o campo "Cargo", "Mostrar na página de cadastro?" continuou "Sim"', async () => {
           await camposPerfil.editarCampo('Cargo');
           await expect(camposPerfil.mostrarNaPaginaDeCadastro.locator('option:checked')).toHaveText('Sim');
           await camposPerfil.botaoCancelar.click();
@@ -348,9 +347,9 @@ test.describe('CENÁRIO 1: Cadastro de usuário com Cargo "Comum"', { tag: '@dt-
       { tag: prioridade('Cadastro', 'C006') },
       async ({ browser, minhaPagina }) => {
         const cargo =
-          await test.step('Dado que li, com o Adm Cliente, o Cargo da "Eva Souza" em "Gerenciar usuários" → "Editar usuário", sem salvar', async () =>
+          await test.step('Dado que li, como "Adm Cliente" e sem salvar, o Cargo da "Eva Souza" em "Gerenciar usuários" → "Editar usuário"', async () =>
             (await lerDadosDoUsuario(browser, usuarios.estudante.nome, sessoes.cliente)).position);
-        await test.step('Quando acessei a "Minha página"', () => minhaPagina.acessar());
+        await test.step('Quando acessei, como "Estudante", a "Minha página"', () => minhaPagina.acessar());
         await test.step(`Então o campo "Cargo" exibiu o Cargo do cadastro, "${cargo}"`, () =>
           expect(minhaPagina.valorDoCampo('Cargo')).toHaveText(cargo));
         await test.step(`E o campo "Gestor" exibiu "${cargos.gestorDaEstudante}"`, () =>
@@ -377,13 +376,13 @@ test.describe('CENÁRIO 2: Consulta do cadastro do usuário na página de Cadast
         `${id} - "${perfil}" consulta o Cargo de "Eva Souza" em "Gerenciar usuários"`,
         { tag: prioridade('Cadastro', id) },
         async ({ browser, gerenciarUsuarios }) => {
-          const cargo = await test.step('Dado que li o Cargo na "Minha página" da "Eva Souza"', () =>
+          const cargo = await test.step('Dado que li, como "Estudante", o Cargo na "Minha página" da "Eva Souza"', () =>
             comSessao(browser, sessoes.estudante, async (pagina) => {
               const minhaPagina = new MinhaPaginaPage(pagina);
               await minhaPagina.acessar();
               return minhaPagina.valorOuVazio('Cargo');
             }));
-          await test.step('Quando acessei "Administração → Gerenciar usuários" e pesquisei "Eva Souza"', async () => {
+          await test.step(`Quando acessei, como "${perfil}", "Administração → Gerenciar usuários" e pesquisei "Eva Souza"`, async () => {
             await gerenciarUsuarios.acessarPelaAdministracao(perfilDaSessao(sessao));
             await gerenciarUsuarios.pesquisar('Eva Souza');
           });
@@ -392,7 +391,7 @@ test.describe('CENÁRIO 2: Consulta do cadastro do usuário na página de Cadast
             expect(gerenciarUsuarios.cargoNoModal).toHaveText(cargo));
           await test.step('Quando cliquei em "Cancelar"', () => gerenciarUsuarios.botaoCancelarModal.click());
           await test.step('Então a janela foi fechada', () => expect(gerenciarUsuarios.modalEditar).toBeHidden());
-          await test.step('E ao reabrir "Editar usuário" o Cargo continuou o mesmo', async () => {
+          await test.step('E, ao reabrir "Editar usuário", o Cargo continuou o mesmo', async () => {
             await gerenciarUsuarios.abrirEdicao('Eva Souza');
             await expect(gerenciarUsuarios.cargoNoModal).toHaveText(cargo);
             await gerenciarUsuarios.botaoCancelarModal.click();

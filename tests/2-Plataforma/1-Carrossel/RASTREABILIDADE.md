@@ -82,3 +82,4 @@ O documento não numera as condições ("RF001 à RF010"); os IDs seguem a ordem
 | Tablet | 810x1080 |
 | Monitor | 1920x1080 |
 - **Tempo-limite (02/12, ok da QA):** CR05, CR06.x e a responsividade de 90 para 180 s; CR11 (semanal) de 300 para 480 s. De 23/11 a 02/12 eles estouravam o tempo com os vídeos carregando e o QA lento, sem erro de tela. CR04 falhou só em 02/12 (slide não trocou em 30 s): acompanhar.
+- **Padrão de escrita (08/12/2026, Estratégia 7.1):** passos revistos em Dado/Quando/E/Então nos 3 arquivos — perfil dito em cada passo ("como Administrador", "como Estudante"), CR05 com o Quando e o Então separados, CR17 com um Então e o segundo perfil com E, responsividade com o Dado da resolução, "NÃO" em maiúsculas. Títulos e IDs sem mudança.

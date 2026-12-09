@@ -50,19 +50,20 @@ test.describe('Soluções Extracurriculares | semanal', { tag: ['@dt-minha-pagin
   });
 
   test.describe(`Perfil Estudante (${merida.nome})`, () => {
-    test.beforeEach(async ({ page, solucoes }) => {
-      await entrar(page, merida);
-      await solucoes.acessar();
-    });
+    test.beforeEach(({ page, solucoes }) =>
+      test.step(`Dado que entrei, como "Estudante", com "${merida.nome}" e acessei a aba "Soluções Extracurriculares"`, async () => {
+        await entrar(page, merida);
+        await solucoes.acessar();
+      }),
+    );
 
     test(
       `MP209 - A solução "${fixa.nome}" foi exibida no card com o nome da ação e a instituição`,
       { tag: prioridade('MinhaPagina', 'MP209') },
       async ({ solucoes }) => {
-        await test.step('Então o card exibiu o nome da ação e a instituição', async () => {
-          await expect(solucoes.card(fixa.nome)).toHaveCount(1);
-          await expect(solucoes.card(fixa.nome).locator('.institution-name')).toHaveText(fixa.instituicao);
-        });
+        await test.step('Então o card exibiu o nome da ação', () => expect(solucoes.card(fixa.nome)).toHaveCount(1));
+        await test.step('E o card exibiu a instituição', () =>
+          expect(solucoes.card(fixa.nome).locator('.institution-name')).toHaveText(fixa.instituicao));
       },
     );
 
@@ -85,10 +86,10 @@ test.describe('Soluções Extracurriculares | semanal', { tag: ['@dt-minha-pagin
     );
 
     test('MP211 - O ícone do PDF abre o certificado anexado', { tag: prioridade('MinhaPagina', 'MP211') }, async ({ page, solucoes }) => {
-      await solucoes.abrirDetalhes(fixa.nome);
+      await test.step('Quando abri o modal da solução', () => solucoes.abrirDetalhes(fixa.nome));
       const href = (await solucoes.pdfModal.getAttribute('href')) ?? '';
-      await test.step(`Então o link do PDF aponta para "${fixa.nomeDoCertificado}" e abre um PDF`, async () => {
-        expect(href).toContain(fixa.nomeDoCertificado);
+      await test.step(`Então o link do PDF apontou para "${fixa.nomeDoCertificado}"`, () => expect(href).toContain(fixa.nomeDoCertificado));
+      await test.step('E o link abriu um PDF', async () => {
         const resposta = await page.request.get(href);
         expect(resposta.status()).toBe(200);
         expect(resposta.headers()['content-type']).toContain('application/pdf');
@@ -96,15 +97,13 @@ test.describe('Soluções Extracurriculares | semanal', { tag: ['@dt-minha-pagin
     });
 
     test('MP212 - "Fechar" fecha o modal sem alterar a listagem', { tag: prioridade('MinhaPagina', 'MP212') }, async ({ solucoes }) => {
-      const antes = await solucoes.textosDosCards();
+      const antes = await test.step('E li os cards da listagem', () => solucoes.textosDosCards());
       await test.step('Quando abri o modal e cliquei em "Fechar"', async () => {
         await solucoes.abrirDetalhes(fixa.nome);
         await solucoes.fecharModal.click();
       });
-      await test.step('Então o modal foi fechado e a listagem continuou a mesma', async () => {
-        await expect(solucoes.modal).toBeHidden();
-        expect(await solucoes.textosDosCards()).toBe(antes);
-      });
+      await test.step('Então o modal foi fechado', () => expect(solucoes.modal).toBeHidden());
+      await test.step('E a listagem continuou a mesma', async () => expect(await solucoes.textosDosCards()).toBe(antes));
     });
 
     // CT1 por último: volta a carga para 10 minutos
@@ -149,10 +148,8 @@ test.describe('Soluções Extracurriculares | semanal', { tag: ['@dt-minha-pagin
             await solucoes.preencher(c.dados);
             await solucoes.salvarMudancas.click();
           });
-          await test.step(`Então "${c.mensagem}" foi exibida e continuei no formulário`, async () => {
-            await expect(solucoes.mensagem(c.mensagem)).toBeVisible();
-            await expect(page).toHaveURL(/externalhistory\/edit\.php/);
-          });
+          await test.step(`Então a mensagem "${c.mensagem}" foi exibida`, () => expect(solucoes.mensagem(c.mensagem)).toBeVisible());
+          await test.step('E o formulário continuou aberto', () => expect(page).toHaveURL(/externalhistory\/edit\.php/));
           await test.step('E NÃO foi criada outra solução', async () => {
             await solucoes.acessar();
             await expect(solucoes.card(fixa.nome)).toHaveCount(1);
@@ -170,10 +167,9 @@ test.describe('Soluções Extracurriculares | semanal', { tag: ['@dt-minha-pagin
           await solucoes.salvarMudancas.click();
         });
         // O texto ("Preencha este campo." no DT) vem do idioma do navegador: o teste confere que o aviso existe
-        await test.step('Então o navegador exibiu o aviso em "Instituição" e continuei no formulário', async () => {
-          expect(await solucoes.mensagemDoNavegador(solucoes.instituicao)).not.toBe('');
-          await expect(page).toHaveURL(/externalhistory\/edit\.php/);
-        });
+        await test.step('Então o navegador exibiu o aviso em "Instituição"', async () =>
+          expect(await solucoes.mensagemDoNavegador(solucoes.instituicao)).not.toBe(''));
+        await test.step('E o formulário continuou aberto', () => expect(page).toHaveURL(/externalhistory\/edit\.php/));
         await test.step('E NÃO foi criada outra solução', async () => {
           await solucoes.acessar();
           await expect(solucoes.card(fixa.nome)).toHaveCount(1);
@@ -189,10 +185,9 @@ test.describe('Soluções Extracurriculares | semanal', { tag: ['@dt-minha-pagin
           await solucoes.abrirFormulario();
           await solucoes.enviarCertificado(fixa.arquivoTexto);
         });
-        await test.step(`Então "${msg.arquivoTexto}" foi exibida e o arquivo NÃO foi anexado`, async () => {
-          await expect(page.getByText(msg.arquivoTexto, { exact: true })).toBeVisible();
-          await expect(solucoes.arquivoAnexado('certificado-evidencia.txt')).toHaveCount(0);
-        });
+        await test.step(`Então a mensagem "${msg.arquivoTexto}" foi exibida`, () =>
+          expect(page.getByText(msg.arquivoTexto, { exact: true })).toBeVisible());
+        await test.step('E o arquivo NÃO foi anexado', () => expect(solucoes.arquivoAnexado('certificado-evidencia.txt')).toHaveCount(0));
       },
     );
 
@@ -259,17 +254,19 @@ test.describe('Soluções Extracurriculares | semanal', { tag: ['@dt-minha-pagin
       'MP224.1 - O modal e a edição NÃO oferecem excluir a solução',
       { tag: prioridade('MinhaPagina', 'MP224.1') },
       async ({ solucoes }) => {
+        await test.step('Quando abri o modal da solução', () => solucoes.abrirDetalhes(fixa.nome));
         await test.step('Então o rodapé do modal exibiu só "Fechar" e "Editar"', async () => {
-          await solucoes.abrirDetalhes(fixa.nome);
           expect((await solucoes.modal.locator('.modal-footer').locator('a, button').allInnerTexts()).map((t) => t.trim())).toEqual([
             'Fechar',
             'Editar',
           ]);
         });
-        await test.step('E a edição exibiu "Salvar mudanças" e "Cancelar", sem "Excluir"', async () => {
-          await solucoes.abrirEdicaoPorId(id);
+        await test.step('Quando abri a edição da solução', () => solucoes.abrirEdicaoPorId(id));
+        await test.step('Então a edição exibiu "Salvar mudanças" e "Cancelar"', async () => {
           await expect(solucoes.salvarMudancas).toBeVisible();
           await expect(solucoes.cancelar).toBeVisible();
+        });
+        await test.step('E "Excluir" NÃO foi exibido', async () => {
           await expect(solucoes.principal.getByRole('button', { name: /Excluir/ })).toHaveCount(0);
           await expect(solucoes.principal.getByRole('link', { name: /Excluir/ })).toHaveCount(0);
         });
@@ -308,16 +305,12 @@ test.describe('Soluções Extracurriculares | semanal', { tag: ['@dt-minha-pagin
       `MP225 - "${atlas.nome}" NÃO acessa a edição nem vê a solução da Merida (MP226)`,
       { tag: prioridade('MinhaPagina', 'MP225') },
       async ({ page, solucoes }) => {
-        await test.step(`Dado que entrei com "${atlas.nome}"`, () => entrar(page, atlas));
-        await test.step(`Quando abri pela URL a edição da solução ${id} da Merida, então "${dados.semPermissao}" foi exibido`, async () => {
-          await solucoes.abrirEdicaoPorId(id);
-          await expect(solucoes.semCertificado).toBeVisible();
-          await expect(solucoes.nomeDaAcao).toHaveCount(0);
-        });
-        await test.step('E na minha listagem a solução da Merida NÃO foi exibida', async () => {
-          await solucoes.acessar();
-          await expect(solucoes.card(fixa.nome)).toHaveCount(0);
-        });
+        await test.step(`Dado que entrei, como "Estudante", com "${atlas.nome}"`, () => entrar(page, atlas));
+        await test.step(`Quando abri pela URL a edição da solução ${id} da Merida`, () => solucoes.abrirEdicaoPorId(id));
+        await test.step(`Então "${dados.semPermissao}" foi exibido`, () => expect(solucoes.semCertificado).toBeVisible());
+        await test.step('E o formulário NÃO foi exibido', () => expect(solucoes.nomeDaAcao).toHaveCount(0));
+        await test.step('Quando acessei a minha aba "Soluções Extracurriculares"', () => solucoes.acessar());
+        await test.step('Então a solução da Merida NÃO foi exibida', () => expect(solucoes.card(fixa.nome)).toHaveCount(0));
       },
     );
   });

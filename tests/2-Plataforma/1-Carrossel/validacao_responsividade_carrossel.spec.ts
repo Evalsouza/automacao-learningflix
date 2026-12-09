@@ -14,14 +14,14 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
     test.setTimeout(180_000);
 
     test(`Carrossel - ${tipo} ${resolucao}`, { tag: prioridade('Carrossel') }, async ({ page, carrossel }) => {
-      await test.step('Quando acessei a "Página inicial" com a Estudante', () => carrossel.acessar());
+      await test.step(`Dado que acessei, como "Estudante", a "Página inicial" em ${tipo} ${resolucao}`, () => carrossel.acessar());
       await test.step('Então o carrossel ficou dentro da tela, com os botões "Slide anterior" e "Próximo slide"', async () => {
         await carrossel.aguardar();
         await expect(carrossel.carrossel).toBeInViewport();
         await expect(carrossel.carrossel.getByRole('button', { name: 'Próximo slide' })).toBeVisible();
         await expect(carrossel.carrossel.getByRole('button', { name: 'Slide anterior' })).toBeVisible();
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
     });
   });
 }

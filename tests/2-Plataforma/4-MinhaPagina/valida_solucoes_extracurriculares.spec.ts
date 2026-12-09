@@ -12,21 +12,23 @@ const semPlaceholder = (opcoes: string[]) => opcoes.filter((o) => !/^(Selecione|
 
 test.describe('Soluções Extracurriculares | Perfil Estudante (Eva Souza)', { tag: '@dt-minha-pagina' }, () => {
   test.use({ storageState: sessoes.estudante });
-  test.beforeEach(({ solucoes }) => solucoes.acessar());
+  test.beforeEach(({ solucoes }) =>
+    test.step('Dado que acessei, como "Estudante", a aba "Soluções Extracurriculares"', () => solucoes.acessar()),
+  );
 
   test(
     'MP201 - A aba "Soluções Extracurriculares" exibe o título e o botão "Incluir Nova"',
     { tag: prioridade('MinhaPagina', 'MP201') },
     async ({ solucoes }) => {
-      await test.step('Então o título "Soluções Extracurriculares" e o botão "Incluir Nova" foram exibidos', async () => {
-        await expect(solucoes.titulo).toBeVisible();
-        await expect(solucoes.incluirNova).toBeVisible();
-      });
+      await test.step('Então o título "Soluções Extracurriculares" foi exibido', () => expect(solucoes.titulo).toBeVisible());
+      await test.step('E o botão "Incluir Nova" foi exibido', () => expect(solucoes.incluirNova).toBeVisible());
     },
   );
 
   test.describe('Formulário "Adicionar Solução" (sem salvar)', () => {
-    test.beforeEach(({ solucoes }) => solucoes.abrirFormulario());
+    test.beforeEach(({ solucoes }) =>
+      test.step('E abri o formulário "Adicionar Solução" em "Incluir Nova"', () => solucoes.abrirFormulario()),
+    );
     test.afterEach(({ solucoes }) => solucoes.cancelar.click());
 
     test(
@@ -87,8 +89,8 @@ test.describe('Soluções Extracurriculares | Perfil Estudante (Eva Souza)', { t
           expect(await solucoes.data(solucoes.dataInicio)).toBe(atual);
           expect(await solucoes.data(solucoes.dataFim)).toBe(atual);
         });
-        await test.step('Quando cliquei no "Calendário" de "Data Início", então o seletor de datas foi exibido', async () => {
-          await solucoes.calendario(solucoes.dataInicio).click();
+        await test.step('Quando cliquei no "Calendário" de "Data Início"', () => solucoes.calendario(solucoes.dataInicio).click());
+        await test.step('Então o seletor de datas foi exibido', async () => {
           await expect(
             page.locator('.yui3-calendar, .moodle-calendar-panel, [id^="dateselector-calendar"]').filter({ visible: true }).first(),
           ).toBeVisible();
@@ -109,10 +111,8 @@ test.describe('Soluções Extracurriculares | Perfil Estudante (Eva Souza)', { t
         await solucoes.cancelar.click();
         await solucoes.aguardarCarregar();
       });
-      await test.step(`Então voltei para a listagem e "${nome}" NÃO foi criada`, async () => {
-        await expect(page).toHaveURL(/extracurricularsolutions\.php/);
-        await expect(solucoes.principal.getByText(nome)).toHaveCount(0);
-      });
+      await test.step('Então a listagem foi exibida', () => expect(page).toHaveURL(/extracurricularsolutions\.php/));
+      await test.step(`E "${nome}" NÃO foi criada`, () => expect(solucoes.principal.getByText(nome)).toHaveCount(0));
     },
   );
 });

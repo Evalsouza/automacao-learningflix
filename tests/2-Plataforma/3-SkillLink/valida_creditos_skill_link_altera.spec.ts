@@ -49,13 +49,18 @@ test.describe(
       `C043 - Um número inteiro positivo em "Quantidade de créditos" atualiza o saldo e registra a movimentação`,
       { tag: prioridade('SkillLink', 'C043') },
       async ({ modificarCreditos }) => {
-        await modificarCreditos.acessar();
-        const [restantes, total] = [await modificarCreditos.restantes(), await modificarCreditos.total()];
+        const [restantes, total] =
+          await test.step('Dado que acessei, como "Administrador", a página "Modificar créditos" e li o saldo e o histórico', async () => {
+            await modificarCreditos.acessar();
+            return [await modificarCreditos.restantes(), await modificarCreditos.total()];
+          });
         await test.step(`Quando informei "${creditosSkillLink.quantidadeValida}" e cliquei em "Ajustar créditos"`, () =>
           adicionarConfirmando(modificarCreditos, creditosSkillLink.quantidadeValida));
-        await test.step('Então o saldo do cliente foi atualizado e a movimentação foi registrada no histórico', async () => {
+        await test.step(`Então o saldo do cliente aumentou ${creditosSkillLink.quantidadeValida} créditos`, async () => {
           await modificarCreditos.acessar();
           expect(await modificarCreditos.restantes()).toBe(restantes + Number(creditosSkillLink.quantidadeValida));
+        });
+        await test.step(`E a movimentação "+${creditosSkillLink.quantidadeValida}" foi registrada no histórico`, async () => {
           expect(await modificarCreditos.total()).toBe(total + 1);
           await expect(modificarCreditos.linhas.first()).toContainText(`+${creditosSkillLink.quantidadeValida}`);
         });
@@ -66,13 +71,16 @@ test.describe(
       'C044 - "Ajustar créditos" solicita a confirmação e efetiva saldo e histórico juntos',
       { tag: prioridade('SkillLink', 'C044') },
       async ({ modificarCreditos }) => {
-        await modificarCreditos.acessar();
-        const [restantes, total] = [await modificarCreditos.restantes(), await modificarCreditos.total()];
-        const confirmou = await test.step('Quando cliquei em "Ajustar créditos"', () =>
+        const [restantes, total] =
+          await test.step('Dado que acessei, como "Administrador", a página "Modificar créditos" e li o saldo e o histórico', async () => {
+            await modificarCreditos.acessar();
+            return [await modificarCreditos.restantes(), await modificarCreditos.total()];
+          });
+        const confirmou = await test.step(`Quando informei "${creditosSkillLink.quantidadeValida}" e cliquei em "Ajustar créditos"`, () =>
           adicionarConfirmando(modificarCreditos, creditosSkillLink.quantidadeValida));
         await test.step('Então o sistema solicitou a confirmação', () =>
           expect(confirmou, 'Nenhuma confirmação antes de adicionar').toBe(true));
-        await test.step('E efetivou o saldo e o histórico simultaneamente', async () => {
+        await test.step('E o saldo e o histórico foram atualizados juntos', async () => {
           await modificarCreditos.acessar();
           expect(await modificarCreditos.restantes()).toBe(restantes + Number(creditosSkillLink.quantidadeValida));
           expect(await modificarCreditos.total()).toBe(total + 1);
@@ -88,7 +96,8 @@ test.describe(
           // Desde 24/11 a página diz "Adicione ou desconte créditos": o "-10" pode ser aceito e descontar 10 créditos de
           // verdade. Fica pendente até a QA definir a regra nova do desconto (25/11)
           test.fixme(id === 'C045.2', 'A página passou a permitir descontar créditos (24/11): aguarda a regra da QA para valor negativo');
-          const antes = await modificarCreditos.estado();
+          const antes = await test.step('Dado que li, como "Administrador", o saldo e o histórico em "Modificar créditos"', () =>
+            modificarCreditos.estado());
           await test.step(`Quando informei "${valor}" e cliquei em "Ajustar créditos"`, async () => {
             await modificarCreditos.preencherEAjustar(valor);
             await modificarCreditos.aguardarCarregar();
@@ -123,20 +132,22 @@ test.describe(
       `C053 - Com o Skill Link desabilitado, o Adm Cliente continua acessando "${creditosSkillLink.link}"`,
       { tag: prioridade('SkillLink', 'C053') },
       async ({ browser, configuracaoCompetencias }) => {
-        await test.step('Dado que "Habilitado" estava marcado', async () =>
+        await test.step('Dado que, como "Administrador", "Habilitado" estava marcado em "Configurações de competências"', async () =>
           expect((await configuracaoCompetencias.lerEstado()).opcoes.enabled, 'Confirme com a QA o estado original').toBe(true));
-        await test.step('Quando desmarquei "Habilitado" em "Configurações de competências" e salvei', () =>
-          configuracaoCompetencias.definir({ opcoes: { enabled: false } }));
+        await test.step('Quando desmarquei "Habilitado" e salvei', () => configuracaoCompetencias.definir({ opcoes: { enabled: false } }));
         // A configuração dos créditos continua normal com o Skill Link desabilitado (QA, 19/11)
-        await test.step(`Então a "Administração" do Adm Cliente continuou exibindo "${creditosSkillLink.link}", que abre a página`, () =>
-          comSessao(browser, sessoes.cliente, async (pagina) => {
-            const administracao = new CreditosSkillLinkPage(pagina);
+        await comSessao(browser, sessoes.cliente, async (pagina) => {
+          const administracao = new CreditosSkillLinkPage(pagina);
+          await test.step(`Então, como "Adm Cliente", a "Administração" continuou exibindo "${creditosSkillLink.link}"`, async () => {
             await administracao.acessarAdministracaoCliente();
             await expect(administracao.linkCreditos.first()).toBeVisible();
-            await administracao.linkCreditos.first().click();
+          });
+          await test.step(`Quando cliquei em "${creditosSkillLink.link}"`, () => administracao.linkCreditos.first().click());
+          await test.step(`Então a página "${creditosSkillLink.titulo}" foi exibida com os cards`, async () => {
             await expect(administracao.titulo).toBeVisible();
             await expect(administracao.cards).toBeVisible();
-          }));
+          });
+        });
       },
     );
   },

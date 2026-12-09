@@ -16,7 +16,8 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
     test.use({ ...dispositivo, storageState: { cookies: [], origins: [] } });
 
     test(`Redefinição padrão - ${tipo} ${resolucao}`, { tag: prioridade('RedefinicaoSenha') }, async ({ page, perdeuSenha }) => {
-      await perdeuSenha.acessarPeloLogin();
+      await test.step(`Dado que acessei a página de login, sem login, em ${tipo} ${resolucao}, e cliquei em "Esqueci a senha"`, () =>
+        perdeuSenha.acessarPeloLogin());
 
       await test.step('Então a recuperação pela identificação de usuário (CPF) e pelo e-mail ficou dentro da tela', async () => {
         for (const elemento of [perdeuSenha.campoIdentificacaoPadrao, perdeuSenha.campoEmailPadrao]) {
@@ -28,7 +29,7 @@ for (const { tipo, dispositivo, resolucao } of resolucoes) {
           await expect(elemento).toBeInViewport();
         }
       });
-      await test.step('E a página não teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
+      await test.step('E a página NÃO teve rolagem horizontal', async () => expect(await temRolagemHorizontal(page)).toBe(false));
     });
   });
 }
