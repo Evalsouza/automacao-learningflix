@@ -60,15 +60,15 @@ export const falhasConhecidas: FalhaConhecida[] = [
   },
   { modulo: 'SkillLink', id: 'C045.3', motivo: 'Decimal "1.5" aceito: soma 2 créditos (arredonda)', desde: '18/11/2026' },
   // DT/EVT - Página de Reset Personalizada, cond. 003: "Visível para todos" não pode ser usado no "Campo secundário".
-  // Semanais de 20 e 27/11: com Obrigatório "Sim" o campo aparece mesmo assim — possível defeito (QA, 07/12); ainda sem bug no Jira
+  // Semanais de 20 e 27/11: com Obrigatório "Sim" o campo aparece mesmo assim — defeito (QA, 07/12) — LFXP-7215 (10/12)
   ...['RC10', 'RC18', 'RC26', 'RC34'].map((id) => ({
     modulo: 'RedefinicaoSenha' as const,
     id,
-    motivo: 'Com Obrigatório "Sim" e "Visível para todos", o campo aparece no "Campo secundário"',
+    motivo: 'Com Obrigatório "Sim" e "Visível para todos", o campo aparece no "Campo secundário" (LFXP-7215)',
     desde: '20/11/2026',
   })),
   // DT/EVT Soluções Extracurriculares, cond. 029 — bug segundo a QA (decisão C, 02/12); Jira pela skill, com o ok da QA
-  { modulo: 'MinhaPagina', id: 'MP229', motivo: 'Nome da ação e instituição longos ultrapassam os limites do card', desde: '02/12/2026' },
+  { modulo: 'MinhaPagina', id: 'MP229', motivo: 'Nome da ação e instituição longos ultrapassam os limites do card (LFXP-7214)', desde: '02/12/2026' },
 ];
 
 // Critério de saída — Estratégia de Automação, seção 10

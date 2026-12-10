@@ -106,7 +106,7 @@ Semanal — `valida_solucoes_extracurriculares_semanal.spec.ts` (`@altera-config
 | MP224 | "Cancelar" na edição não altera | 024 |
 | MP224.1 | Modal só "Fechar" e "Editar"; edição sem "Excluir" | 024.1 |
 | MP225 | Atlas abre a edição da solução da Merida pela URL: "Não há certificado para o Usuário com esse ID"; não vê a solução (MP226) | 025, 026 |
-| MP229 | Textos longos dentro do card — **falha conhecida** (bug, decisão C); Jira pendente do ok da QA | 029 |
+| MP229 | Textos longos dentro do card — **falha conhecida** (bug, decisão C); LFXP-7214 (10/12), relacionado à LFXP-5191 | 029 |
 
 Observações do mapeamento (02/12): o upload usa o seletor de arquivos do Moodle (repositório "Teste de arquivo"); "Nome da Ação", "Descrição" e "Instituição" também têm `required` do navegador.
 - **Padrão de escrita (08/12/2026, Estratégia 7.1):** passos revistos em Dado/Quando/E/Então nos 4 arquivos — perfil dito em cada passo (como Estudante, como Administrador, como Adm Cliente), acessos dos beforeEach como Dado (o formulário "Adicionar Solução" como E), leituras depois do acesso como "E li…", passos "Quando …, então …" e "Então … e …" separados (MP001, MP003, CAN-MP011, OBR-MP012, MP018, MP013, MP015, MP016, MP019, MP006, MP201, MP208, MP221, MP209, MP211, MP212, MP214-MP220.3, MP217, MP219, MP224.1, MP225, responsividade), um Então e os demais resultados com E, "NÃO" em maiúsculas. Títulos, IDs e verificações sem mudança.

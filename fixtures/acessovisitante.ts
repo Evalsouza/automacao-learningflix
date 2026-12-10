@@ -6,15 +6,11 @@ export const paginas = {
   chamados: 'Chamados',
 };
 
-// Blocos da Página Inicial do visitante: os 4 do DT/EVT e os 2 que a tela também exibe
-export const blocos = [
-  'Meus Cursos',
-  'Cursos Livres',
-  'Em Alta',
-  'Recomendados para você',
-  'Novidades para você',
-  'Cursos recomendados para seu cargo',
-];
+// Blocos da Página Inicial do visitante: os 4 do DT/EVT e 1 que a tela também exibe
+export const blocos = ['Meus Cursos', 'Cursos Livres', 'Em Alta', 'Recomendados para você', 'Novidades para você'];
+
+// Só aparece para quem tem cargo configurado; o visitante não tem cargo — confirmado pela QA (10/12)
+export const blocoSoComCargo = 'Cursos recomendados para seu cargo';
 
 // Opções do menu lateral do visitante. "Chamados" não está no DT/EVT: incluído a pedido da QA.
 // O link "Teste" também aparece, mas não é validado — decisão da QA.

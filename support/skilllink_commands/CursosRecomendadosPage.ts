@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { PaginaBase } from '../PaginaBase';
 import { caminhosSkillLink, recomendados } from '../../fixtures/skilllink';
 import { estavel } from './CreditosSkillLinkPage';
@@ -27,6 +27,7 @@ export class CursosRecomendadosPage extends PaginaBase {
   readonly busca: Locator;
   readonly cardsDaPagina: Locator;
   readonly semPermissao: Locator;
+  private readonly textosLidos = new Map<string, string>();
 
   constructor(page: Page) {
     super(page);
@@ -108,7 +109,15 @@ export class CursosRecomendadosPage extends PaginaBase {
   }
 
   // Texto do card do curso: o menor bloco "card" com o link do curso (o título não fica no texto do link)
+  // Guarda o texto dos cards da página atual: depois de trocar de página, eles saem da tela
+  private async lerTextos(ids: string[]) {
+    for (const id of ids) this.textosLidos.set(id, await this.textoDoCard(id));
+    return ids;
+  }
+
   async textoDoCard(id: string) {
+    const lido = this.textosLidos.get(id);
+    if (lido !== undefined) return lido;
     return limpo(
       await this.cardsDaPagina
         .filter({ has: this.page.locator(`a[href*="course/view.php?id=${id}"]`) })
@@ -127,9 +136,28 @@ export class CursosRecomendadosPage extends PaginaBase {
     return this.idsDaPagina();
   }
 
+  // A lista é paginada (4 cursos por página; o 212 estava na página 2 — QA, 10/12): lê a página atual e as seguintes
+  async idsDeTodasAsPaginas({ podeFicarVazia = false } = {}) {
+    this.textosLidos.clear();
+    const ids = await this.lerTextos(await this.idsDaPagina({ podeFicarVazia }));
+    const paginacao = this.principal.locator('.pagination, nav[aria-label*="agina" i]').filter({ visible: true }).first();
+    for (let n = 2; n <= 30; n++) {
+      const numero = paginacao
+        .getByRole('link', { name: String(n), exact: true })
+        .or(paginacao.getByRole('button', { name: String(n), exact: true }))
+        .first();
+      if (!(await numero.isVisible())) break;
+      const antes = (await idsDe(this.principal)).join(',');
+      await numero.click();
+      await expect.poll(async () => (await idsDe(this.principal)).join(','), { timeout: 30_000 }).not.toBe(antes);
+      ids.push(...(await this.lerTextos(await this.idsDaPagina())));
+    }
+    return [...new Set(ids)];
+  }
+
   async filtrarObrigatoriedade(rotulo: string) {
     await this.page.locator('#courserequirement').selectOption({ label: rotulo });
-    return this.idsDaPagina({ podeFicarVazia: true });
+    return this.idsDeTodasAsPaginas({ podeFicarVazia: true });
   }
 
   async filtrarModalidade(rotulo: string) {

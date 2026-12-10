@@ -154,6 +154,7 @@ Saíram das falhas conhecidas: C020.4, C042, C050, C060 e C070.
 40 de 47 passaram. Falhas:
 - **C024 e C027** — o card "Créditos contratados" não exibe o número do percentual. **QA (19/11): o card tem a barra com o total utilizado da quantidade contratada** — o teste passou a conferir a barra nesse card. Saiu das falhas conhecidas.
 - **C030, C061.1 e C061.2** — script: a janela de Cursos tem um 2º select oculto e o texto do card era lido de um elemento interno sem texto. Corrigidos.
+- **C061.1 (10/12)** — script: a página é paginada (4 cursos por página) e o teste lia só a página 1 de "Todos". O curso 212, agora "Necessário" (configuração alterada pela QA), estava na página 2. O filtro e o "Todos" passaram a ler todas as páginas.
 - **C060** — a busca "Controle" trouxe 316 e 227, além do 315. **QA (19/11): está correto** — a busca procura em campos da configuração do curso (nome, competências…). O teste passou a conferir só que o curso 315 foi localizado, sem abrir a página do curso.
 - **C064** — conhecida (LFXP-6424).
 - A C026 que rodou ainda era a versão anterior (franquia + contratados) e passou; a regra nova (total da franquia + contratados − consumidos) ainda não rodou.

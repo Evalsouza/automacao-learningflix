@@ -4,6 +4,7 @@ import { sessoes, semSessao } from '../../../support/sessoes';
 import {
   paginas,
   blocos,
+  blocoSoComCargo,
   menuLateral,
   cursoRestrito,
   cursoVisitante,
@@ -103,6 +104,8 @@ test.describe('CASOS DE TESTE 002: Acessando a plataforma como visitante', { tag
       for (const [i, bloco] of blocos.entries()) {
         await test.step(`${i === 0 ? 'Então' : 'E'} o bloco "${bloco}" foi exibido`, () => expect(visitante.bloco(bloco)).toBeVisible());
       }
+      await test.step(`E o bloco "${blocoSoComCargo}" NÃO foi exibido, porque o visitante não tem cargo`, () =>
+        expect(visitante.bloco(blocoSoComCargo)).toBeHidden());
     });
 
     test('V07 - Menu lateral exibe as opções do visitante', { tag: prioridade('Visitante', 'V07') }, async ({ visitante }) => {

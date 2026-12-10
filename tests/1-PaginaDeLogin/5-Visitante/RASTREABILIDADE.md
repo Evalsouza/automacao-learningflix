@@ -47,7 +47,7 @@ https://epicbrasil.atlassian.net/wiki/spaces/LP1/pages/3518365704/DT+EVT+-+Acess
 |---|---|
 | OBR01 a OBR03 — campos obrigatórios da Ajuda | Padrão da equipe: todo formulário tem os obrigatórios validados |
 | CAN01 — "Cancelar" na Ajuda | Padrão da equipe: botões "Cancelar" sempre cobertos |
-| V06 — blocos "Novidades para você" e "Cursos recomendados para seu cargo" | Exibidos na tela; incluídos a pedido da QA |
+| V06 — blocos "Novidades para você" e "Cursos recomendados para seu cargo" | "Novidades para você" exibido na tela, incluído a pedido da QA. "Cursos recomendados para seu cargo" só aparece para quem tem cargo configurado: o V06 confere que NÃO é exibido ao visitante (QA, 10/12) |
 | V07 — opção "Chamados" do menu lateral | Exibida ao visitante; incluída a pedido da QA (27/10). "Dashboards" saiu do menu em 18/11 |
 | V22 - "Dashboards" **NÃO** é exibido no menu lateral do visitante | Pedido da QA (27/10); até 18/11 conferia a página "Geral". "Dashboards" saiu do menu do visitante — confirmado pela QA em 18/11 |
 | V23 - "Chamados" no menu lateral abre a página "Chamados" | Pedido da QA (27/10) |

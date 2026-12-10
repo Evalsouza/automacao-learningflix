@@ -108,7 +108,8 @@ test.describe('CENÁRIO 3: Cursos recomendados para o seu cargo | Usuária Eva S
         `${id} - O filtro "Obrigatoriedade" ("${opcao}") exibe só os cursos "${opcao}"`,
         { tag: prioridade('SkillLink', id) },
         async ({ cursosRecomendados }) => {
-          const todos = await test.step('E li os cursos com "Obrigatoriedade" em "Todos"', () => cursosRecomendados.idsDaPagina());
+          const todos = await test.step('E li os cursos de todas as páginas com "Obrigatoriedade" em "Todos"', () =>
+            cursosRecomendados.idsDeTodasAsPaginas());
           const ids = await test.step(`Quando selecionei "${opcao}" em "Obrigatoriedade"`, () =>
             cursosRecomendados.filtrarObrigatoriedade(opcao));
           await test.step(`Então só cursos "${opcao}", entre os de "Todos", foram exibidos`, async () => {
