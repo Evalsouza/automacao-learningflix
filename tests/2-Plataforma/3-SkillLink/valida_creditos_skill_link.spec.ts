@@ -155,7 +155,9 @@ test.describe(
             const recursos = await creditos.coluna('Recurso');
             const usuarios = await creditos.coluna('Usuário');
             expect(recursos.length).toBeGreaterThan(0);
-            const fora = recursos.filter((r, i) => !`${r} ${usuarios[i]}`.toLowerCase().includes(termo.toLowerCase()));
+            // A busca da tela ignora acento e maiúsculas: "VIDEO" encontra "Vídeo HUB" (10/12)
+            const normaliza = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+            const fora = recursos.filter((r, i) => !normaliza(`${r} ${usuarios[i]}`).includes(normaliza(termo)));
             expect(fora).toEqual([]);
           });
         },
