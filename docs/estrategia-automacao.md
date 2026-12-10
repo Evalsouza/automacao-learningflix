@@ -1,6 +1,6 @@
 # Estratégia de Automação de Testes — LearningFlix
 
-> **Versão 1.3 — 17/11/2026** (versão 1.0 aprovada pela QA em 12/11/2026). Itens marcados com **[QA]** ainda dependem de decisão da QA (seção 17).
+> **Versão 1.4 — 08/12/2026** (versão 1.0 aprovada pela QA em 12/11/2026). Itens marcados com **[QA]** ainda dependem de decisão da QA (seção 17).
 > Documento principal da automação: as páginas "Condições Validadas", "Rastreabilidade" e "Execução Diária" detalham o que está resumido aqui. A cópia no projeto fica em `docs/estrategia-automacao.md`.
 
 | Item | Valor |
@@ -249,3 +249,4 @@ Os testes rodam um por vez, por etapa do fluxo: primeiro `tests/1-PaginaDeLogin/
 | 1.1 | 13/11/2026 | Testes organizados por etapa (Página de Login e depois Plataforma); diária de segunda a quinta e semanal na sexta às 09:03 com os críticos; Judy em "Botão flutuante" durante a rodada; pasta de evidências; riscos da semanal de 13/11 |
 | 1.2 | 16/11/2026 | Critério de saída: críticos 100% e geral 95%, sem as falhas conhecidas (`fixtures/falhas-conhecidas.ts`); instáveis contam como falha; técnica de teste nas condições do Confluence e 4 lacunas de cobertura nos pontos em aberto |
 | 1.3 | 17/11/2026 | Lacunas (a) a (d) do item 8 viraram os testes IDA04, RP12, RD20 a RD23, MC13 e MC14 — defeito confirmado no mínimo do número de cards (MC11 e MC13); métrica de cobertura consolidada por módulo na Rastreabilidade (seção 12); idioma dos slides do Carrossel (CR05, CR06); causa do defeito do cadastro: campo "Telefone" obrigatório fora da página de cadastro, ajustado com o "ok" da QA |
+| 1.4 | 08/12/2026 | Seção 7.1 — padrão de escrita dos testes em Gherkin (Dado/Quando/E/Então), aplicado aos 9 módulos; "Condições Validadas" divididas em uma página por grupo com os mesmos passos |

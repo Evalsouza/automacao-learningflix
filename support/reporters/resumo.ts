@@ -1,4 +1,4 @@
-import type { FullConfig, FullResult, Reporter, Suite, TestCase } from '@playwright/test/reporter';
+import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestResult } from '@playwright/test/reporter';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, relative, sep } from 'node:path';
 import { falhasConhecidas, metaDeAprovacao, type FalhaConhecida } from '../../fixtures/falhas-conhecidas';
@@ -33,6 +33,49 @@ const duracao = (ms: number) => {
   return `${Math.floor(segundos / 60)}m${String(segundos % 60).padStart(2, '0')}s`;
 };
 const corta = (texto: string, max: number) => (texto.length > max ? texto.slice(0, max - 1) + '…' : texto);
+
+// Passos em Gherkin (test.step), inclusive os do beforeEach, na ordem em que rodaram
+type Passo = TestResult['steps'][number];
+function passosDoTeste(passos: Passo[]): Passo[] {
+  return passos.flatMap((p) => (p.category === 'test.step' ? [p] : p.category === 'hook' ? passosDoTeste(p.steps) : []));
+}
+
+// Onde falhou: o passo em Gherkin com erro; sem ele, a fase (preparação ou limpeza) em vez de "Before Hooks"
+function ondeFalhou(resultado: TestResult): string | undefined {
+  const passo = passosDoTeste(resultado.steps).find((p) => p.error);
+  if (passo) return passo.title;
+  const fase = resultado.steps.find((p) => p.error)?.title;
+  if (!fase) return undefined;
+  if (/before/i.test(fase)) return 'na preparação do teste, antes do primeiro passo (beforeEach)';
+  if (/after/i.test(fase)) return 'na limpeza, depois dos passos do teste (afterEach)';
+  return fase;
+}
+
+// Motivo em português e sem o "Call log" (o detalhe completo continua no relatório HTML)
+function motivoLegivel(mensagem: string): string[] {
+  const linhas = semCores(mensagem)
+    .split('\n')
+    .map((l) => l.trimEnd())
+    .filter(Boolean);
+  const fimUtil = linhas.findIndex((l) => /^\s*Call log:/i.test(l));
+  return (fimUtil >= 0 ? linhas.slice(0, fimUtil) : linhas)
+    .filter((l) => !/^[-+] (Expected|Received) +[-+] \d+$/.test(l.trim()))
+    .slice(0, 8)
+    .map((l) =>
+      l
+        .replace(
+          /Test timeout of (\d+)ms exceeded( while running "beforeEach" hook| while running "afterEach" hook)?\.?/g,
+          (_, ms, fase) =>
+            `Tempo esgotado (${Math.round(Number(ms) / 1000)} s)` +
+            (fase ? (fase.includes('before') ? ' na preparação' : ' na limpeza') : ''),
+        )
+        .replace(/Timeout (\d+)ms exceeded\.?/g, (_, ms) => `tempo esgotado (${Math.round(Number(ms) / 1000)} s)`)
+        .replace(/^(\s*)Expected(?: pattern| string| value)?:/, '$1Esperado:')
+        .replace(/^(\s*)Received(?: string| value)?:/, '$1Recebido:')
+        .replace(/^(\s*)Timeout:\s*(\d+)ms/, (_, esp, ms) => `${esp}Tempo limite: ${Math.round(Number(ms) / 1000)} s`)
+        .replace(/element\(s\) not found/, 'elemento não encontrado na tela'),
+    );
+}
 
 function situacao(teste: TestCase): Situacao {
   const ultimo = teste.results.at(-1);
@@ -119,12 +162,11 @@ class ResumoReporter implements Reporter {
       escreve(`${cor.negrito}${cor.vermelho}✖ DETALHE DAS FALHAS${cor.fim}`);
       falhas.forEach((teste, i) => {
         const ultimo = teste.results.find((r) => r.status !== 'passed') ?? teste.results.at(-1);
-        const erro = semCores(ultimo?.error?.message ?? 'sem mensagem de erro')
-          .split('\n')
-          .map((l) => l.trimEnd())
-          .filter(Boolean)
-          .slice(0, 6);
-        const passo = ultimo?.steps.find((p) => p.error)?.title;
+        const erro = motivoLegivel(ultimo?.error?.message ?? 'sem mensagem de erro');
+        const passo = ultimo ? ondeFalhou(ultimo) : undefined;
+        // Passos até a falha (✓ feito, ✖ falhou) — o Dado e o Quando dão o contexto sem abrir o código
+        const passos = ultimo ? passosDoTeste(ultimo.steps) : [];
+        const ateAFalha = passos.slice(0, passos.findIndex((p) => p.error) + 1 || passos.length);
         const evidencia = ultimo?.attachments.find((a) => a.name === 'screenshot')?.path;
         escreve();
         const jaConhecida = conhecida(teste);
@@ -133,7 +175,11 @@ class ResumoReporter implements Reporter {
             (jaConhecida ? `  ${cor.amarelo}[conhecida desde ${jaConhecida.desde}]${cor.fim}` : `  ${cor.vermelho}[NOVA]${cor.fim}`),
         );
         escreve(`     ${cor.cinza}Arquivo:${cor.fim} ${relative(process.cwd(), teste.location.file)}:${teste.location.line}`);
-        if (passo) escreve(`     ${cor.cinza}Passo:${cor.fim}   ${passo}`);
+        if (ateAFalha.length) {
+          escreve(`     ${cor.cinza}Passos:${cor.fim}`);
+          for (const p of ateAFalha) escreve(`       ${p.error ? `${cor.vermelho}✖` : `${cor.verde}✓`}${cor.fim} ${p.title}`);
+        }
+        if (passo && !ateAFalha.some((p) => p.error)) escreve(`     ${cor.cinza}Falhou:${cor.fim}  ${passo}`);
         escreve(`     ${cor.cinza}Motivo:${cor.fim}  ${erro[0]}`);
         for (const linha of erro.slice(1)) escreve(`              ${linha}`);
         if (evidencia) escreve(`     ${cor.cinza}Print:${cor.fim}   ${relative(process.cwd(), evidencia)}`);
